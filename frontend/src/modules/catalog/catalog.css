@@ -1,0 +1,24 @@
+/* Used by both admin pages of this module */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.hint {
+  margin-top: 1rem;
+  font-size: var(--text-small);
+}
+
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.buttons .el-button {
+  margin: 0;
+}
