@@ -1,0 +1,228 @@
+<script setup>
+// The header is the same on every page. Its links come from the routes of the modules.
+import { computed, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
+import { Search, ArrowDown, Close } from '@element-plus/icons-vue'
+import AppLogo from './AppLogo.vue'
+import UserAvatar from '@/components/UserAvatar.vue'
+import { useSessionStore } from '@/stores/session'
+
+const route = useRoute()
+const router = useRouter()
+const session = useSessionStore()
+
+const keyword = ref('')
+const isMenuOpen = ref(false)
+
+const links = computed(() =>
+  router
+    .getRoutes()
+    .filter(({ meta }) => meta.nav && meta.requires !== 'admin' && (meta.requires !== 'approved' || session.canTrade))
+    .sort((a, b) => a.meta.nav.order - b.meta.nav.order),
+)
+
+watch(
+  () => route.fullPath,
+  () => {
+    keyword.value = route.name === 'browse' ? (route.query.keyword ?? '') : ''
+    isMenuOpen.value = false
+  },
+  { immediate: true },
+)
+
+function search() {
+  const text = keyword.value.trim()
+  router.push({ path: '/items', query: text ? { keyword: text } : {} })
+}
+
+async function handleCommand(command) {
+  if (command !== 'logout') return router.push(command)
+  await session.logout()
+  ElMessage.success('You are logged out.')
+  router.push('/')
+}
+</script>
+
+<template>
+  <header class="header">
+    <div class="header__inner">
+      <RouterLink to="/" class="header__logo" aria-label="El Dorado, home page"><AppLogo /></RouterLink>
+
+      <form class="header__search" role="search" @submit.prevent="search">
+        <el-input v-model="keyword" placeholder="Search for books, bikes, lamps" aria-label="Search items" maxlength="80">
+          <template #suffix>
+            <button class="header__search-button" type="submit" aria-label="Search">
+              <el-icon><Search /></el-icon>
+            </button>
+          </template>
+        </el-input>
+      </form>
+
+      <button
+        class="header__toggle"
+        type="button"
+        :aria-expanded="isMenuOpen"
+        :aria-label="isMenuOpen ? 'Close menu' : 'Open menu'"
+        @click="isMenuOpen = !isMenuOpen"
+      >
+        <el-icon v-if="isMenuOpen" :size="26"><Close /></el-icon>
+        <svg v-else width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+          <path d="M3 7h20M3 13h20M3 19h20" stroke="currentColor" stroke-width="2.5" />
+        </svg>
+      </button>
+
+      <nav class="header__nav" :class="{ 'header__nav--open': isMenuOpen }" aria-label="Main menu">
+        <RouterLink v-for="link in links" :key="link.path" :to="link.path" class="header__link">
+          {{ link.meta.nav.label }}
+        </RouterLink>
+
+        <template v-if="session.isLoggedIn">
+          <RouterLink v-if="session.isAdmin" to="/admin" class="header__link">Admin</RouterLink>
+          <el-dropdown trigger="click" @command="handleCommand">
+            <button class="header__user" type="button">
+              <UserAvatar :name="session.user.name" :url="session.user.avatarUrl" :size="32" />
+              {{ session.user.name }}
+              <el-icon><ArrowDown /></el-icon>
+            </button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item command="/account">My account</el-dropdown-item>
+                <el-dropdown-item command="logout" divided>Log out</el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+        </template>
+        <template v-else>
+          <RouterLink to="/login" class="header__link">Log in</RouterLink>
+          <RouterLink to="/register" class="header__join">Create account</RouterLink>
+        </template>
+      </nav>
+    </div>
+  </header>
+</template>
+
+<style scoped>
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--lake);
+  color: var(--paper);
+}
+
+.header__inner {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  max-width: calc(var(--page-width) + 2 * var(--page-side));
+  min-height: 72px;
+  margin: 0 auto;
+  padding: 0.75rem var(--page-side);
+}
+
+.header__logo {
+  color: inherit;
+  text-decoration: none;
+}
+
+.header__search {
+  flex: 1;
+  max-width: 420px;
+}
+
+.header__search-button,
+.header__toggle,
+.header__user {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.header__search-button {
+  display: grid;
+  padding: 0.5rem 0;
+}
+
+.header__nav {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-left: auto;
+}
+
+.header__link {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.header__link:hover,
+.header__link.router-link-active {
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.45em;
+}
+
+.header__join {
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  background: var(--gold);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.header__join:hover {
+  background: #ffcb2e;
+}
+
+.header__user {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem;
+  color: var(--paper);
+  font-weight: 600;
+}
+
+.header__toggle {
+  display: none;
+  margin-left: auto;
+  padding: 0.5rem;
+}
+
+@media (max-width: 900px) {
+  .header__inner {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .header__toggle {
+    display: grid;
+  }
+
+  .header__search {
+    order: 3;
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .header__nav {
+    display: none;
+    order: 4;
+    flex-basis: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 0.5rem 0;
+  }
+
+  .header__nav--open {
+    display: flex;
+  }
+}
+</style>

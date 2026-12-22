@@ -1,0 +1,29 @@
+/* The design of El Dorado in one place: colours, fonts, sizes. */
+:root {
+  /* The lake and the gold of the legend */
+  --lake: #0e3b43;
+  --lake-light: #1c5a63;
+  --gold: #f2b705;
+  --gold-pale: #fdf0c2;
+  --clay: #b8432c;
+  --leaf: #2f7a4c;
+
+  /* Neutral colours */
+  --ink: #10262b;
+  --ink-soft: #4b6268;
+  --line: #d3dedd;
+  --mist: #eef4f3;
+  --paper: #ffffff;
+
+  --font-display: 'Bricolage Grotesque Variable', 'Trebuchet MS', sans-serif;
+  --font-body: 'Hanken Grotesk Variable', 'Segoe UI', sans-serif;
+
+  --text-small: 0.875rem;
+  --text-body: 1rem;
+  --text-large: 1.25rem;
+  --text-title: 1.75rem;
+  --text-page: clamp(2rem, 1.5rem + 1.8vw, 2.75rem);
+
+  --page-width: 1240px;
+  --page-side: clamp(1rem, 4vw, 2.5rem);
+}

@@ -1,0 +1,84 @@
+/* Gives the Element Plus components the colours and fonts of El Dorado */
+:root {
+  --el-color-primary: var(--lake);
+  --el-color-primary-light-3: #3f6c74;
+  --el-color-primary-light-5: #7a9ca2;
+  --el-color-primary-light-7: #b2c7ca;
+  --el-color-primary-light-8: #d0dedf;
+  --el-color-primary-light-9: #eaf1f1;
+  --el-color-primary-dark-2: #092a30;
+  --el-color-danger: var(--clay);
+  --el-color-success: var(--leaf);
+  --el-text-color-primary: var(--ink);
+  --el-text-color-regular: var(--ink);
+  --el-text-color-secondary: var(--ink-soft);
+  --el-text-color-placeholder: #6c8085;
+  --el-border-color: #b9c8c8;
+  --el-border-color-light: var(--line);
+  --el-border-color-lighter: var(--line);
+  --el-fill-color-light: var(--mist);
+  --el-border-radius-base: 6px;
+  --el-font-family: var(--font-body);
+  --el-font-size-base: 1rem;
+  --el-component-size: 40px;
+  --el-component-size-large: 48px;
+}
+
+.el-button {
+  font-weight: 600;
+}
+
+/* Large buttons and selects get the same height as large text fields */
+.el-button--large {
+  height: 48px;
+}
+
+.el-select--large .el-select__wrapper {
+  min-height: 48px;
+}
+
+/* The gold button is only for the one main action of a page */
+.el-button.button-gold {
+  --el-button-bg-color: var(--gold);
+  --el-button-border-color: var(--gold);
+  --el-button-text-color: var(--ink);
+  --el-button-hover-bg-color: #ffcb2e;
+  --el-button-hover-border-color: #ffcb2e;
+  --el-button-hover-text-color: var(--ink);
+  --el-button-active-bg-color: #d9a300;
+  --el-button-active-border-color: #d9a300;
+  --el-button-active-text-color: var(--ink);
+  --el-button-disabled-bg-color: var(--gold-pale);
+  --el-button-disabled-border-color: var(--gold-pale);
+  --el-button-disabled-text-color: var(--ink-soft);
+}
+
+.el-form-item__label {
+  font-weight: 600;
+}
+
+.el-form-item__error {
+  position: static;
+  padding-top: 4px;
+  font-size: var(--text-small);
+  line-height: 1.4;
+}
+
+.el-table {
+  --el-table-header-text-color: var(--ink);
+  --el-table-header-bg-color: var(--mist);
+}
+
+.el-dialog {
+  --el-dialog-width: min(520px, calc(100vw - 2rem));
+}
+
+.el-dialog__title {
+  font-family: var(--font-display);
+  font-size: var(--text-large);
+  font-weight: 700;
+}
+
+.el-message-box {
+  --el-messagebox-width: min(440px, calc(100vw - 2rem));
+}
