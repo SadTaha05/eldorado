@@ -61,6 +61,16 @@ Open http://localhost:5173
 
 `npm run db:setup` deletes all data and creates the tables and the demo data again.
 
+## Real photos for the demo items
+
+The demo items start with drawings. To show a real photo:
+
+1. Take a photo yourself. Square photos look best. Do not copy photos from the internet.
+2. Give it the same name as the drawing in `backend/uploads/demo`, for example `desk-lamp.jpg` for `desk-lamp.svg`. JPG and PNG work.
+3. Put it into `backend/uploads/demo` and run `npm run db:setup` in the folder `backend`.
+
+Users upload the photos of their own items in the form "Sell an item" (Day 2).
+
 ## Demo accounts
 
 | Role | Email | Password |

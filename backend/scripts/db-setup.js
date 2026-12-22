@@ -8,6 +8,25 @@ import mysql from 'mysql2/promise'
 import { env, BACKEND_ROOT } from '../src/config/env.js'
 
 const SQL_FOLDER = path.join(BACKEND_ROOT, '..', 'database')
+const PHOTO_ENDINGS = ['.jpg', '.jpeg', '.png']
+
+// Demo items start with a drawing, for example demo/desk-lamp.svg.
+// If a real photo with the same name exists (demo/desk-lamp.jpg), the item shows the photo.
+async function useRealPhotos(connection) {
+  const files = await fs.readdir(path.join(env.uploadFolder, 'demo'))
+  const photos = files.filter((file) => PHOTO_ENDINGS.includes(path.extname(file).toLowerCase()))
+
+  let count = 0
+  for (const photo of photos) {
+    const drawing = `demo/${path.parse(photo).name}.svg`
+    const [result] = await connection.query('UPDATE item_images SET file_path = ? WHERE file_path = ?', [
+      `demo/${photo}`,
+      drawing,
+    ])
+    count += result.affectedRows
+  }
+  return count
+}
 
 export async function setupDatabase({ quiet = false } = {}) {
   const { host, port, user, password, name, allowPublicKeyRetrieval } = env.database
@@ -31,6 +50,9 @@ export async function setupDatabase({ quiet = false } = {}) {
       await connection.query(await fs.readFile(path.join(SQL_FOLDER, file), 'utf8'))
       if (!quiet) console.log(`Done: ${file}`)
     }
+
+    const photoCount = await useRealPhotos(connection)
+    if (!quiet && photoCount > 0) console.log(`Real photos used for ${photoCount} demo items.`)
 
     const [tables] = await connection.query('SHOW TABLES')
     if (!quiet) console.log(`The database "${name}" is ready with ${tables.length} tables.`)
