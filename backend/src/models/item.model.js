@@ -1,3 +1,4 @@
+// Table items: everything that students offer for sale.
 import { DataTypes } from 'sequelize'
 
 export function defineModel(sequelize) {
