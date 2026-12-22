@@ -1,0 +1,111 @@
+# El Dorado
+
+**The second-hand trading platform for international students.**
+Students of one campus buy and sell used things in English: books, bikes, lamps, kitchen items.
+Buyer and seller meet at a campus meet-up point, check the item and pay in person.
+
+Course project T-05, Software Project Development Training, Nanjing University of Information Science and Technology.
+
+| Team member | Student ID | GitHub | Main area |
+| --- | --- | --- | --- |
+| SAD TAHA | 202353080075 | SadTaha05 | Project foundation, design, accounts, security, reports, dashboard, live updates |
+| BOUGNI YAHYA | 202353080068 | Yahyabg2 | Items, pictures, search, favourites, reviews |
+| OUSSA ABDELOUAHED | 202353080001 | abdelouahedoussa5-svg | Database, user approval, categories, orders, chat, notifications |
+
+## Technology
+
+| Part | Technology |
+| --- | --- |
+| Frontend | Vue 3 (Composition API), Vite, Element Plus, Pinia, Vue Router, Axios |
+| Backend | Node.js, Express 5, Sequelize (ORM), JWT, bcrypt, Zod |
+| Database | MySQL 8.4, 14 tables in third normal form, foreign keys enforced |
+| Tests | Vitest, Supertest |
+| API documentation | Swagger UI |
+
+## Prerequisites
+
+- [Git](https://git-scm.com)
+- [Node.js](https://nodejs.org) 22.12 or newer (the LTS version is fine)
+- [MySQL](https://dev.mysql.com/downloads/mysql/) 8.4 LTS, running on port 3306
+
+## Setup
+
+Open a terminal in the project folder.
+
+**1. Backend**
+
+```bash
+cd backend
+npm install
+cp .env.example .env
+```
+
+Open `backend/.env`. Set `DB_PASSWORD` to your MySQL password and `JWT_SECRET` to a long random text. Then:
+
+```bash
+npm run db:setup
+npm run dev
+```
+
+The API runs at http://localhost:3000 and the Swagger page at http://localhost:3000/api/docs
+
+**2. Frontend** (in a second terminal)
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173
+
+`npm run db:setup` deletes all data and creates the tables and the demo data again.
+
+## Demo accounts
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | admin@eldorado.test | Admin123! |
+| User, approved | amina@eldorado.test | Student123 |
+| User, approved | daniel@eldorado.test | Student123 |
+| User, waiting for approval | mei@eldorado.test | Student123 |
+
+These accounts are only for the demo. All people and student IDs are invented.
+
+## Features
+
+- [x] Register, log in, log out, change password (JWT and bcrypt)
+- [x] Only international students can trade: an admin approves each account
+- [x] Admin: approve, reject, block and unblock users, with a history of decisions
+- [x] Admin: categories and meet-up points
+- [x] Search with filters, sorting and pages
+- [x] Item page with seller rating and similar items
+- [ ] Publish and edit items with pictures, favourites
+- [ ] Orders with status history, disputes
+- [ ] Reports, reviews, notifications
+- [ ] Live chat, dashboard with charts
+
+## Tests
+
+```bash
+cd backend
+npm test
+```
+
+The tests use their own database (`eldorado_test`), so your data stays as it is.
+
+## Folders
+
+```text
+backend/     REST API: routes > controllers > services > models > MySQL
+database/    schema.sql (tables) and data.sql (demo data)
+docs/        requirements, design and test documents
+frontend/    Vue app: one folder per module in src/modules
+```
+
+## Sources
+
+Open-source packages: see `backend/package.json` and `frontend/package.json`.
+Fonts: Bricolage Grotesque and Hanken Grotesk (SIL Open Font License).
+The demo pictures and the logo were made for this project.
+AI assistance (Claude) was used to plan the project and to write code and documents. Every member reviews and tests the code and can explain it.

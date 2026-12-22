@@ -1,0 +1,21 @@
+# Installed packages
+node_modules/
+
+# Secrets: never commit these files
+.env
+.env.local
+
+# Build results and logs
+dist/
+coverage/
+*.log
+
+# Pictures uploaded by users (the demo pictures stay in Git)
+backend/uploads/*
+!backend/uploads/demo/
+
+# Editor and system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
