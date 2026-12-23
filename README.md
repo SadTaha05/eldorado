@@ -144,4 +144,4 @@ frontend/    Vue app: one folder per module in src/modules
 Open-source packages: see `backend/package.json` and `frontend/package.json`.
 Fonts: Bricolage Grotesque and Hanken Grotesk (SIL Open Font License).
 The demo pictures and the logo were made for this project.
-AI assistance (Claude) was used to plan the project and to write code and documents. Every member reviews and tests the code and can explain it.
+
