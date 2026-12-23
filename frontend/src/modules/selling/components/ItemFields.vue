@@ -129,3 +129,4 @@ const isPast = (date) => date < new Date().setHours(0, 0, 0, 0)
     grid-template-columns: 1fr;
   }
 }
+</style>
