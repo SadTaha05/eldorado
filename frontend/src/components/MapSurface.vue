@@ -103,8 +103,8 @@ defineExpose({ moveTo, goHome, surface })
 
 /* The same lines in gold. The mask shows only the part around the lantern. */
 .surface__lines--gold {
-  background: radial-gradient(circle at var(--x, 80%) var(--y, 30%), rgb(242 183 5 / 0.24), transparent 260px);
-  mask-image: radial-gradient(circle at var(--x, 80%) var(--y, 30%), #000 30px, rgb(0 0 0 / 0.55) 130px, transparent 300px);
+  background: radial-gradient(circle at var(--x, 80%) var(--y, 30%), rgb(242 183 5 / 0.24), transparent min(260px, 48vw));
+  mask-image: radial-gradient(circle at var(--x, 80%) var(--y, 30%), #000 30px, rgb(0 0 0 / 0.55) min(130px, 22vw), transparent min(300px, 52vw));
 }
 
 .surface__lines--gold svg {
