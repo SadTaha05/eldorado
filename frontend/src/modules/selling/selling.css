@@ -1,0 +1,38 @@
+/* Used by the pages "Sell an item" and "Edit item" */
+.sell {
+  display: grid;
+  grid-template-columns: minmax(0, 680px) 260px;
+  justify-content: space-between;
+  gap: 3rem;
+}
+
+.sell__form {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.sell h2 {
+  margin-bottom: 1rem;
+  font-size: var(--text-large);
+}
+
+.sell__button {
+  justify-self: start;
+}
+
+.sell__preview {
+  position: sticky;
+  top: 100px;
+  align-self: start;
+}
+
+@media (max-width: 900px) {
+  .sell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sell__preview {
+    position: static;
+    max-width: 260px;
+  }
+}
