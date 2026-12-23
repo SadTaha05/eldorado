@@ -7,6 +7,7 @@ import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import mysql from 'mysql2/promise'
 import { env, BACKEND_ROOT } from '../src/config/env.js'
+import { connectWithPatience } from '../src/utils/connectWithPatience.js'
 
 const SQL_FOLDER = path.join(BACKEND_ROOT, '..', 'database')
 const PHOTO_ENDINGS = ['.jpg', '.jpeg', '.png']
@@ -37,8 +38,8 @@ async function hasData(connection) {
 }
 
 export async function setupDatabase({ quiet = false, withHistory = false, onlyIfEmpty = false } = {}) {
-  const { host, port, user, password, name, allowPublicKeyRetrieval, ssl } = env.database
-  const connection = await mysql.createConnection({
+  const { host, port, user, password, name, allowPublicKeyRetrieval, ssl, patienceSeconds } = env.database
+  const settings = {
     host,
     port,
     user,
@@ -48,7 +49,8 @@ export async function setupDatabase({ quiet = false, withHistory = false, onlyIf
     charset: 'utf8mb4',
     timezone: 'Z',
     multipleStatements: true, // each SQL file has many commands
-  })
+  }
+  const connection = await connectWithPatience(() => mysql.createConnection(settings), patienceSeconds)
 
   try {
     await connection.query("SET time_zone = '+00:00'")

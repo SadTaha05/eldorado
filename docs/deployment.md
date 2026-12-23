@@ -56,6 +56,7 @@ Every service that builds a `Dockerfile` and offers MySQL 8 works, for example R
 | `DB_TLS` | `true` if the database is reached over the internet |
 | `DB_CA` | the certificate of the service, only if it has its own one |
 | `DB_PRIVATE_NETWORK` | `true` if both programs are in one private network without TLS |
+| `DB_WAIT_SECONDS` | how long the server waits for a database that starts or wakes up, normally 45 |
 | `JWT_SECRET` | a new long random text, never the one from development |
 | `FRONTEND_URL` | the public address, for example `https://el-dorado.example` |
 | `PORT` | most services set it by themselves |
