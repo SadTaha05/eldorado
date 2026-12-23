@@ -1,7 +1,7 @@
 // Creates the database, all tables and the demo data.
 // Run it with: npm run db:setup
 // Careful: it deletes all data that is in the database and starts from the beginning.
-// With --if-empty it only works on a database without tables, so a hosting service can call it at every start.
+// With --if-empty it only works on a database without users, so a hosting service can call it at every start.
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -29,6 +29,13 @@ async function useRealPhotos(connection) {
   return count
 }
 
+async function hasData(connection) {
+  const [tables] = await connection.query("SHOW TABLES LIKE 'users'")
+  if (tables.length === 0) return false
+  const [[{ count }]] = await connection.query('SELECT COUNT(*) AS count FROM users')
+  return count > 0
+}
+
 export async function setupDatabase({ quiet = false, withHistory = false, onlyIfEmpty = false } = {}) {
   const { host, port, user, password, name, allowPublicKeyRetrieval, ssl } = env.database
   const connection = await mysql.createConnection({
@@ -48,19 +55,23 @@ export async function setupDatabase({ quiet = false, withHistory = false, onlyIf
     await connection.query(`CREATE DATABASE IF NOT EXISTS \`${name}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`)
     await connection.query(`USE \`${name}\``)
 
-    const [oldTables] = await connection.query('SHOW TABLES')
-    if (onlyIfEmpty && oldTables.length > 0) {
+    if (onlyIfEmpty && (await hasData(connection))) {
       if (!quiet) console.log(`The database "${name}" already has data. Nothing was changed.`)
       return
     }
 
-    const files = ['schema.sql', 'data.sql', ...(withHistory ? ['demo-history.sql'] : [])]
-    for (const file of files) {
+    const runFile = async (file) => {
       await connection.query(await fs.readFile(path.join(SQL_FOLDER, file), 'utf8'))
       if (!quiet) console.log(`Done: ${file}`)
     }
 
+    await runFile('schema.sql')
+    // All data or none: when something fails in the middle, the next start begins again
+    await connection.beginTransaction()
+    await runFile('data.sql')
+    if (withHistory) await runFile('demo-history.sql')
     const photoCount = await useRealPhotos(connection)
+    await connection.commit()
     if (!quiet && photoCount > 0) console.log(`Real photos used for ${photoCount} demo items.`)
 
     const [tables] = await connection.query('SHOW TABLES')
