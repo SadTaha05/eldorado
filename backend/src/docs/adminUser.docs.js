@@ -23,7 +23,7 @@ export const paths = {
     }),
     put: describe({
       tag: name,
-      summary: 'Approve, reject, block, unblock or edit a user',
+      summary: 'Approve, reject, block or unblock a user, or change the display name (name) and the role (role: user or admin)',
       login: true,
       params: ['id'],
       body: { status: 'REJECTED', reason: 'The student ID does not exist' },

@@ -5,7 +5,7 @@ import { endLive } from '../live/index.js'
 import { ApiError } from '../utils/ApiError.js'
 import { likePattern } from '../utils/likePattern.js'
 import { notify } from './notify.service.js'
-import { cancelOrdersOfUser } from './order.service.js'
+import { cancelOrdersOfUser, countOpenOrders } from './order.service.js'
 
 // Which status can follow which one, and how the decision is recorded.
 const STATUS_CHANGES = {
@@ -72,6 +72,21 @@ export async function getUser(id) {
   }
 }
 
+// Admins never trade: they decide disputes and reports, so they must not be part of them.
+async function checkNewRole(user, role, transaction) {
+  if (role === 'user') {
+    if (user.studentId) return
+    throw ApiError.conflict('This account has no student ID, so it can only be an admin account.', 40917)
+  }
+  if (user.status !== 'ACTIVE') {
+    throw ApiError.conflict('Only an approved account can become an admin.', 40915)
+  }
+  const itemsForSale = await db.Item.count({ where: { sellerId: user.id, status: ['ON_SALE', 'RESERVED'] }, transaction })
+  if (itemsForSale > 0 || (await countOpenOrders(user.id, transaction)) > 0) {
+    throw ApiError.conflict('This user still has items on sale or open orders. Admin accounts cannot trade.', 40916)
+  }
+}
+
 export async function updateUser(admin, id, { name, role, status, reason }) {
   if (admin.id === id && (role === 'user' || status)) {
     throw ApiError.conflict('You cannot block or demote your own account.', 40911)
@@ -80,6 +95,7 @@ export async function updateUser(admin, id, { name, role, status, reason }) {
   // The change and its record belong together: both are saved, or none of them.
   return sequelize.transaction(async (transaction) => {
     const user = await findUser(id, { transaction, lock: transaction.LOCK.UPDATE })
+    if (user.status === 'CLOSED') throw ApiError.conflict('This account is closed. Nobody can change it.', 40918)
     const actions = []
 
     if (status && status !== user.status) {
@@ -94,9 +110,15 @@ export async function updateUser(admin, id, { name, role, status, reason }) {
       }
       actions.push(action)
     }
-    if ((name && name !== user.name) || (role && role !== user.role)) {
+    const isNewRole = role && role !== user.role
+    if (isNewRole) {
+      await checkNewRole(user, role, transaction)
+      user.role = role
+      user.tokenVersion += 1 // the next login uses the new role
+      transaction.afterCommit(() => endLive(user.id))
+    }
+    if (isNewRole || (name && name !== user.name)) {
       user.name = name ?? user.name
-      user.role = role ?? user.role
       actions.push('EDIT_USER')
     }
 

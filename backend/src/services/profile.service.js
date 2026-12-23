@@ -1,12 +1,12 @@
 // Business rules for profiles: the public page, the own data, the picture, closing the account.
 import bcrypt from 'bcryptjs'
 import { randomUUID } from 'node:crypto'
-import { QueryTypes } from 'sequelize'
 import { db, sequelize } from '../models/index.js'
 import { endLive } from '../live/index.js'
 import { ApiError } from '../utils/ApiError.js'
 import { buildSearchFilter, getSellerSummary } from './item.service.js'
 import { savePicture, deletePictures } from './image.service.js'
+import { countOpenOrders } from './order.service.js'
 
 const AVATAR_SIZE = 320
 
@@ -58,17 +58,6 @@ export async function removeAvatar(user) {
   const oldPath = user.avatarPath
   await user.update({ avatarPath: null })
   await deletePictures([oldPath])
-}
-
-async function countOpenOrders(userId, transaction) {
-  const [{ total }] = await sequelize.query(
-    `SELECT COUNT(*) AS total
-       FROM orders o JOIN items i ON i.id = o.item_id
-      WHERE (o.buyer_id = :userId OR i.seller_id = :userId)
-        AND o.status IN ('PENDING', 'ACCEPTED', 'HANDED_OVER', 'DISPUTED')`,
-    { replacements: { userId }, type: QueryTypes.SELECT, transaction },
-  )
-  return Number(total)
 }
 
 // The row stays, because old trades and reviews still point to it.

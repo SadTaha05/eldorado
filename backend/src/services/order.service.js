@@ -291,6 +291,18 @@ async function cancelOrders(orders, { changedBy, reason, findReceiver, transacti
   }
 }
 
+// Orders that are not finished, as buyer or as seller
+export async function countOpenOrders(userId, transaction) {
+  const [{ total }] = await sequelize.query(
+    `SELECT COUNT(*) AS total
+       FROM orders o JOIN items i ON i.id = o.item_id
+      WHERE (o.buyer_id = :userId OR i.seller_id = :userId)
+        AND o.status IN ('PENDING', 'ACCEPTED', 'HANDED_OVER', 'DISPUTED')`,
+    { replacements: { userId }, type: QueryTypes.SELECT, transaction },
+  )
+  return Number(total)
+}
+
 // Called when an admin blocks a user (BR-08). A trade after the hand-over stays open for an admin.
 export async function cancelOrdersOfUser(userId, { changedBy, transaction }) {
   const orders = await db.Order.findAll({
