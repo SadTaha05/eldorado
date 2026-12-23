@@ -22,6 +22,9 @@ Real defects that we found while building and testing El Dorado. The test report
 | BUG-013 | Day 3 | `npm run db:setup` stops with "Duplicate entry" | Major | Verified |
 | BUG-014 | Day 3 | Every second part of the folded map stays closed | Minor | Verified |
 | BUG-015 | Day 3 | Drawings on "How it works" are cut off | Minor | Verified |
+| BUG-016 | Day 3 | The dashboard stays empty after "Try again" | Major | Verified |
+| BUG-017 | Day 3 | The live connection does not come back after a refused login | Major | Verified |
+| BUG-018 | Day 3 | A stopped first setup leaves a database without data | Major | Verified |
 
 ## Details
 
@@ -134,3 +137,28 @@ Real defects that we found while building and testing El Dorado. The test report
 - **Expected:** The book and the bike stand in the middle of their coloured area.
 - **Actual:** Only the upper part of each drawing is visible.
 - **Fix:** The grid row of the area has a fixed height of 100 %, so the drawing takes 82 % of the area and not of itself.
+
+### BUG-016 The dashboard stays empty after "Try again"
+
+- **Found:** Code review.
+- **Steps:** Let the first request of the dashboard fail (error 500). Press "Try again".
+- **Expected:** The dashboard loads.
+- **Actual:** The page tries to show numbers that do not exist yet, and the script stops with an error.
+- **Fix:** The page shows "loading" as long as it has no numbers. The order page had the same weakness and got the same fix.
+
+### BUG-017 The live connection does not come back after a refused login
+
+- **Found:** Code review.
+- **Steps:** The database restarts at the moment when a browser connects.
+- **Expected:** The browser tries again until it works.
+- **Actual:** Socket.IO stops trying when the server refuses a connection. Until the next reload, the bell only updates every 20 seconds.
+- **Fix:** `stores/live.js` checks the session and connects again, after 1.5, 3, 6 seconds and so on, at most every 30 seconds.
+- **Test:** `frontend/tests/unit/live.test.js`
+
+### BUG-018 A stopped first setup leaves a database without data
+
+- **Found:** Code review.
+- **Steps:** Start the Docker version for the first time and stop it while the demo data is loading. Start it again.
+- **Expected:** The setup begins again.
+- **Actual:** The script saw tables, thought that everything was ready, and started a website without data.
+- **Fix:** All data is saved in one transaction, and the script looks for users, not for tables.
