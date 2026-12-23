@@ -9,6 +9,7 @@ export const BACKEND_ROOT = path.resolve(currentFolder, '../..')
 dotenv.config({ path: path.join(BACKEND_ROOT, '.env'), quiet: true })
 
 const isTest = process.env.NODE_ENV === 'test'
+const isProduction = process.env.NODE_ENV === 'production'
 
 function required(name) {
   const value = process.env[name]
@@ -23,6 +24,7 @@ const databaseHost = process.env.DB_HOST || '127.0.0.1'
 
 export const env = {
   isTest,
+  isProduction,
   port: Number(process.env.PORT) || 3000,
   database: {
     host: databaseHost,
@@ -38,6 +40,8 @@ export const env = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '2h',
   frontendUrl: process.env.FRONTEND_URL || 'http://localhost:5173',
   uploadFolder: path.join(BACKEND_ROOT, 'uploads'),
+  // In production this server also delivers the finished frontend (npm run build)
+  websiteFolder: path.join(BACKEND_ROOT, '..', 'frontend', 'dist'),
   // Pictures of the tests go to test-avatars and test-items. The tests delete them at the end.
   uploadPrefix: isTest ? 'test-' : '',
 }
