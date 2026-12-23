@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import ImageGallery from './components/ImageGallery.vue'
 import ItemGrid from './components/ItemGrid.vue'
@@ -9,6 +9,7 @@ import PriceTag from '@/components/PriceTag.vue'
 import StateBlock from '@/components/StateBlock.vue'
 import { http } from '@/api/http'
 import { CONDITION_LABELS, formatDate, formatRelative } from '@/utils/format'
+import { openedItem } from '@/utils/openedItem'
 
 const STATUS_NOTES = {
   RESERVED: 'Reserved for another student',
@@ -20,6 +21,9 @@ const route = useRoute()
 const item = ref(null)
 const isLoading = ref(true)
 const error = ref('')
+
+// The card that the visitor clicked already knows the picture, the title and the price
+const preview = computed(() => (openedItem.value?.id === Number(route.params.id) ? openedItem.value : null))
 
 async function load() {
   const { id } = route.params
@@ -43,6 +47,18 @@ watch(() => route.params.id, load, { immediate: true })
 <template>
   <div class="page">
     <StateBlock :loading="isLoading" :error="error" @retry="load">
+      <template v-if="preview" #loading>
+        <p class="path"><span>All items</span><span>/</span></p>
+        <div class="item">
+          <ImageGallery :images="[{ id: 0, url: preview.coverUrl }]" :title="preview.title" />
+          <div class="item__info">
+            <h1>{{ preview.title }}</h1>
+            <PriceTag :price="preview.price" large />
+            <el-skeleton :rows="6" animated />
+          </div>
+        </div>
+      </template>
+
       <nav class="path" aria-label="Path">
         <RouterLink to="/items">All items</RouterLink>
         <span aria-hidden="true">/</span>
@@ -83,6 +99,8 @@ watch(() => route.params.id, load, { immediate: true })
             <dd>{{ formatRelative(item.createdAt) }}, seen {{ item.viewCount }} times</dd>
           </dl>
 
+          <!-- More information from other modules, for example the usual price -->
+          <ModuleSlot name="item-info" :item="item" />
           <SellerBox :seller="item.seller" />
         </div>
       </article>
@@ -109,9 +127,20 @@ watch(() => route.params.id, load, { immediate: true })
   gap: clamp(2rem, 5vw, 4.5rem);
 }
 
+.item > :first-child {
+  position: sticky;
+  top: 96px;
+}
+
 .item__info {
   display: grid;
-  gap: 1.5rem;
+  gap: 1.75rem;
+}
+
+.item__info > .price-tag,
+.item__price .price-tag {
+  justify-self: start;
+  transform-origin: 6% 50%;
 }
 
 .item__price {
@@ -174,6 +203,10 @@ watch(() => route.params.id, load, { immediate: true })
 @media (max-width: 900px) {
   .item {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .item > :first-child {
+    position: static;
   }
 }
 

@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
+import FoldedMap from './components/FoldedMap.vue'
 import HeroMap from './components/HeroMap.vue'
 import ItemGrid from './components/ItemGrid.vue'
 import StateBlock from '@/components/StateBlock.vue'
@@ -21,7 +22,7 @@ async function load() {
     // Three requests at the same time are faster than one after the other
     const [newestResult, leavingResult, categoryList] = await Promise.all([
       http.get('/items', { params: { pageSize: 12 } }),
-      http.get('/items', { params: { leavingSoon: true, pageSize: 4 } }),
+      http.get('/items', { params: { leavingSoon: true, pageSize: 3 } }),
       http.get('/categories'),
     ])
     newest.value = newestResult.items
@@ -40,51 +41,60 @@ onMounted(load)
 <template>
   <HeroMap :items="newest" />
 
-  <div class="page home">
-    <StateBlock
-      :loading="isLoading"
-      :error="error"
-      :empty="newest.length === 0"
-      empty-title="No items yet"
-      empty-text="Be the first to sell something."
-      @retry="load"
-    >
-      <template #loading><ItemGrid :loading-count="8" /></template>
+  <div class="home">
+    <div v-if="categories.length" class="home__inner home__map"><FoldedMap :categories="categories" /></div>
 
-      <nav aria-label="Categories">
-        <ul class="categories">
-          <li v-for="category in categories" :key="category.id">
-            <RouterLink :to="{ name: 'browse', query: { categoryId: category.id } }">
-              {{ category.name }}
-              <span>{{ category.onSaleCount }}</span>
-            </RouterLink>
-          </li>
-        </ul>
-      </nav>
+    <div class="home__inner">
+      <StateBlock
+        :loading="isLoading"
+        :error="error"
+        :empty="newest.length === 0"
+        empty-title="No items yet"
+        empty-text="Be the first to sell something."
+        @retry="load"
+      >
+        <template #loading><ItemGrid :loading-count="8" /></template>
 
-      <section v-if="newItems.length">
-        <header class="home__header">
-          <h2>More new items</h2>
-          <RouterLink to="/items">See all items</RouterLink>
+        <section v-if="newItems.length">
+          <header class="home__header">
+            <h2>Fresh on the shelf</h2>
+            <RouterLink to="/items">See all items</RouterLink>
+          </header>
+          <ItemGrid :items="newItems" />
+        </section>
+      </StateBlock>
+    </div>
+
+    <section v-if="leaving.length" class="leaving">
+      <div class="home__inner leaving__inner">
+        <header class="leaving__text">
+          <h2>They fly home. Their things stay.</h2>
+          <p>The owners of these items leave campus soon, so they answer fast and accept good offers.</p>
+          <RouterLink class="leaving__link" :to="{ name: 'browse', query: { leavingSoon: 'true' } }">See everything that must go</RouterLink>
         </header>
-        <ItemGrid :items="newItems" />
-      </section>
-
-      <section v-if="leaving.length">
-        <header class="home__header">
-          <h2>Their owners leave soon</h2>
-          <RouterLink :to="{ name: 'browse', query: { leavingSoon: 'true' } }">See all of them</RouterLink>
-        </header>
-        <ItemGrid :items="leaving" />
-      </section>
-    </StateBlock>
+        <ItemGrid class="leaving__items" :items="leaving" />
+      </div>
+    </section>
   </div>
 </template>
 
 <style scoped>
 .home {
   display: grid;
-  gap: 4rem;
+  gap: clamp(4rem, 8vw, 6.5rem);
+}
+
+.home__inner {
+  width: 100%;
+  max-width: calc(var(--page-width) + 2 * var(--page-side));
+  margin: 0 auto;
+  padding: 0 var(--page-side);
+}
+
+/* The paper map lies half on the water */
+.home__map {
+  position: relative;
+  margin-top: -4.5rem;
 }
 
 .home__header {
@@ -93,52 +103,83 @@ onMounted(load)
   align-items: baseline;
   justify-content: space-between;
   gap: 0.5rem 1.5rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.75rem;
 }
 
-.categories {
+.leaving {
+  --tag: var(--lake);
+  --tag-text: var(--paper);
+  --mark: var(--lake);
+  padding: clamp(3rem, 7vw, 5.5rem) 0;
+  background: var(--gold);
+}
+
+.leaving__inner {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0 2rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 2.5rem clamp(2rem, 5vw, 4.5rem);
 }
 
-.categories a {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.9rem 0;
-  border-bottom: 1px solid var(--line);
-  color: var(--ink);
-  font-family: var(--font-display);
+.leaving__text {
+  display: grid;
+  justify-items: start;
+  gap: 1.25rem;
+}
+
+.leaving h2 {
+  font-size: clamp(2.2rem, 1.4rem + 2.6vw, 3.5rem);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.026em;
+}
+
+.leaving__text p {
+  max-width: 34ch;
   font-size: 1.1rem;
+}
+
+.leaving__link {
+  color: var(--ink);
   font-weight: 700;
-  text-decoration: none;
+  text-decoration-thickness: 2px;
 }
 
-.categories a:hover {
-  border-color: var(--gold);
-  box-shadow: 0 2px 0 var(--gold);
+.leaving__items {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.categories span {
-  color: var(--ink-soft);
-  font-family: var(--font-body);
-  font-size: var(--text-small);
-  font-weight: 500;
+.leaving :deep(.card p),
+.leaving :deep(.card__leaving) {
+  color: var(--ink);
 }
 
-@media (max-width: 900px) {
-  .categories {
-    grid-template-columns: 1fr 1fr;
-    gap: 0 1.25rem;
+
+@media (max-width: 1000px) {
+  .leaving__inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 620px) {
+  .home__map {
+    margin-top: -3.5rem;
+    padding: 0;
   }
 
-  .categories a {
-    font-size: 1rem;
+  /* Three cards in a row that you can push with a finger */
+  .leaving__items {
+    display: flex;
+    margin: 0 calc(-1 * var(--page-side));
+    padding: 0 var(--page-side) 0.5rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .leaving__items :deep(.card) {
+    flex: 0 0 62%;
+    scroll-snap-align: center;
   }
 }
 </style>
