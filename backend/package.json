@@ -9,7 +9,9 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "db:setup": "node scripts/db-setup.js",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:api": "vitest run --project api"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -19,13 +21,18 @@
     "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
     "morgan": "^1.12.1",
+    "multer": "^2.5.0",
     "mysql2": "^3.27.0",
     "sequelize": "^6.37.8",
+    "sharp": "^0.35.6",
     "swagger-ui-express": "^5.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "supertest": "^7.3.2",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "uuid": "^11.1.1"
   }
 }

@@ -8,12 +8,14 @@ const MEANINGS = {
   403: 'Logged in, but not allowed',
   404: 'Does not exist',
   409: 'Does not fit the current state',
+  413: 'The file is too large',
+  415: 'The file is not a JPEG or PNG picture',
   429: 'Too many attempts',
 }
 
 const PRIVATE = [{ bearerAuth: [] }]
 
-export function describe({ tag, summary, login = false, params = [], query = {}, body, codes = [200] }) {
+export function describe({ tag, summary, login = false, params = [], query = {}, body, files, codes = [200] }) {
   const operation = {
     tags: [tag],
     summary,
@@ -30,5 +32,20 @@ export function describe({ tag, summary, login = false, params = [], query = {},
       content: { 'application/json': { schema: { type: 'object' }, example: body } },
     }
   }
+  if (files) operation.requestBody = describeForm(body, files)
   return operation
+}
+
+// A form with text fields and one or more pictures
+function describeForm(body = {}, fileField) {
+  const texts = Object.entries(body).map(([name, example]) => [name, { type: typeof example, example }])
+  const pictures = { type: 'array', items: { type: 'string', format: 'binary' } }
+  return {
+    required: true,
+    content: {
+      'multipart/form-data': {
+        schema: { type: 'object', properties: { ...Object.fromEntries(texts), [fileField]: pictures } },
+      },
+    },
+  }
 }
