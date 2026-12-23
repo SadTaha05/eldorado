@@ -1,0 +1,27 @@
+/* Movement between the pages. See utils/pageTransition.js */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 220ms;
+    animation-timing-function: ease-out;
+  }
+
+  /* The picture of a card flies to its place on the item page */
+  ::view-transition-group(item-picture) {
+    animation-duration: 460ms;
+    animation-timing-function: var(--settle);
+  }
+
+  /* The price tag hangs on a string: it swings around its hole */
+  @keyframes swing {
+    20% {
+      transform: rotate(-9deg);
+    }
+    45% {
+      transform: rotate(6deg);
+    }
+    70% {
+      transform: rotate(-3deg);
+    }
+  }
+}

@@ -6,6 +6,7 @@
 // Slots of the project:
 //   'header'           next to the user menu, for logged-in users
 //   'item-actions'     buttons on the item page;       gets the props item and reload
+//   'item-info'        information on the item page;   gets the prop item
 //   'profile'          parts of the public profile;    gets the props user and reload
 //   'profile-actions'  small links on the profile;     gets the props user and reload
 //   'order'            parts of the order page;        gets the props order and reload

@@ -1,19 +1,34 @@
-/* The design of El Dorado in one place: colours, fonts, sizes. */
+/* The design of El Dorado in one place: colours, fonts, sizes, movement. */
 :root {
   /* The lake and the gold of the legend */
   --lake: #0e3b43;
+  --lake-deep: #08282e;
   --lake-light: #1c5a63;
   --gold: #f2b705;
-  --gold-pale: #fdf0c2;
+  --gold-light: #ffd23f;
+  --gold-pale: #fff0bd;
   --clay: #b8432c;
   --leaf: #2f7a4c;
+
+  /* Paper colours of the folded map. The item drawings use the same ones. */
+  --sun: #ffdf7e;
+  --mint: #bce2da;
+  --peach: #fcc9b4;
+  --sky: #bedaf6;
+  --lilac: #dccbf3;
+  --meadow: #cbe2a8;
 
   /* Neutral colours */
   --ink: #10262b;
   --ink-soft: #4b6268;
   --line: #d3dedd;
+  --line-strong: #b9c8c8;
   --mist: #eef4f3;
   --paper: #ffffff;
+
+  /* Two colours for charts, checked for colour blindness and contrast */
+  --chart-1: #00809c;
+  --chart-2: #cf6f12;
 
   --font-display: 'Bricolage Grotesque Variable', 'Trebuchet MS', sans-serif;
   --font-body: 'Hanken Grotesk Variable', 'Segoe UI', sans-serif;
@@ -21,9 +36,15 @@
   --text-small: 0.875rem;
   --text-body: 1rem;
   --text-large: 1.25rem;
-  --text-title: 1.75rem;
-  --text-page: clamp(2rem, 1.5rem + 1.8vw, 2.75rem);
+  --text-title: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+  --text-page: clamp(2.25rem, 1.5rem + 2.6vw, 3.5rem);
 
-  --page-width: 1240px;
+  --page-width: 1280px;
   --page-side: clamp(1rem, 4vw, 2.5rem);
+
+  /* Things settle softly. The spring goes a little too far and comes back. */
+  --settle: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --spring: linear(0, 0.36 9%, 0.77 18.5%, 1.02 27%, 1.1 35%, 1.1 42%, 1.02 60%, 0.99 74%, 1);
+  --quick: 180ms;
+  --calm: 420ms;
 }

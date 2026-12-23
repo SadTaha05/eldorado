@@ -15,11 +15,11 @@
   --el-text-color-regular: var(--ink);
   --el-text-color-secondary: var(--ink-soft);
   --el-text-color-placeholder: #586d72;
-  --el-border-color: #b9c8c8;
+  --el-border-color: var(--line-strong);
   --el-border-color-light: var(--line);
   --el-border-color-lighter: var(--line);
   --el-fill-color-light: var(--mist);
-  --el-border-radius-base: 6px;
+  --el-border-radius-base: 8px;
   --el-font-family: var(--font-body);
   --el-font-size-base: 1rem;
   --el-component-size: 40px;
@@ -28,6 +28,15 @@
 
 .el-button {
   font-weight: 600;
+  transition:
+    background-color var(--quick),
+    border-color var(--quick),
+    transform var(--quick) var(--settle);
+}
+
+/* A pressed button gives way a little */
+.el-button:not(.is-disabled, .is-link, .is-text):active {
+  transform: scale(0.96);
 }
 
 /* Large buttons and selects get the same height as large text fields */
@@ -44,8 +53,11 @@
   --el-button-bg-color: var(--gold);
   --el-button-border-color: var(--gold);
   --el-button-text-color: var(--ink);
-  --el-button-hover-bg-color: #ffcb2e;
-  --el-button-hover-border-color: #ffcb2e;
+  position: relative;
+  overflow: hidden;
+  font-weight: 700;
+  --el-button-hover-bg-color: var(--gold-light);
+  --el-button-hover-border-color: var(--gold-light);
   --el-button-hover-text-color: var(--ink);
   --el-button-active-bg-color: #d9a300;
   --el-button-active-border-color: #d9a300;
@@ -53,6 +65,23 @@
   --el-button-disabled-bg-color: var(--gold-pale);
   --el-button-disabled-border-color: var(--gold-pale);
   --el-button-disabled-text-color: var(--ink-soft);
+}
+
+/* Gold gleams when light passes over it */
+.el-button.button-gold:not(.is-disabled)::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.65), transparent);
+  content: '';
+  transform: skewX(-20deg);
+}
+
+.el-button.button-gold:not(.is-disabled):hover::after {
+  left: 130%;
+  transition: left 620ms ease-out;
 }
 
 .el-form-item__label {
@@ -83,4 +112,37 @@
 
 .el-message-box {
   --el-messagebox-width: min(440px, calc(100vw - 2rem));
+}
+
+/* Short messages at the top: dark like the lake, with a gold or red edge */
+.el-message {
+  --el-message-padding: 0.85rem 1.25rem;
+  --el-message-bg-color: var(--lake);
+  --el-message-border-color: var(--lake);
+  --el-message-text-color: var(--paper);
+  box-shadow:
+    inset 5px 0 0 var(--gold),
+    0 14px 34px -10px rgb(3 20 24 / 0.5);
+}
+
+.el-message .el-message__content,
+.el-message .el-message__icon {
+  --el-message-text-color: var(--paper);
+  color: var(--paper);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.el-message.el-message--error {
+  box-shadow:
+    inset 5px 0 0 #ff8a70,
+    0 14px 34px -10px rgb(3 20 24 / 0.5);
+}
+
+.el-message .el-message__icon {
+  color: var(--gold);
+}
+
+.el-message--error .el-message__icon {
+  color: #ff8a70;
 }
