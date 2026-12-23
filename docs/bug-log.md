@@ -14,6 +14,9 @@ Real defects that we found while building and testing El Dorado. The test report
 | BUG-005 | Day 2 | Admin filters show "Select" instead of the chosen "Every status" | Minor | Verified |
 | BUG-006 | Day 2 | The column "Open reports" is hidden behind the buttons | Minor | Verified |
 | BUG-007 | Day 2 | A form error stays visible after the field is corrected | Minor | Verified |
+| BUG-008 | Day 2 | An open trade is completed 8 hours too early | Critical | Verified |
+| BUG-009 | Day 2 | The form "Sell an item" does not mention missing photos | Minor | Verified |
+| BUG-010 | Day 2 | On a phone, the bell stands in the middle of the header | Minor | Verified |
 
 ## Details
 
@@ -66,3 +69,25 @@ Real defects that we found while building and testing El Dorado. The test report
 - **Expected:** The red message disappears.
 - **Actual:** It stays until the form is sent again.
 - **Fix:** `utils/useForm.js` removes the error of a field as soon as its value changes.
+
+### BUG-008 An open trade is completed 8 hours too early
+
+- **Steps:** Run the server on a computer in China. Hand over an item. Wait 64 hours without a confirmation.
+- **Expected:** The system completes the trade after 72 hours.
+- **Actual:** The system completes it after 64 hours, so the buyer has less time to report a problem. Sequelize wrote the time limit in local time (UTC+8), but the database uses UTC.
+- **Fix:** MySQL calculates the limit itself: `UTC_TIMESTAMP() - INTERVAL 72 HOUR`.
+- **Test:** `order.test.js`, "completes a trade when the buyer is silent for 72 hours". It checks 71 and 73 hours.
+
+### BUG-009 The form "Sell an item" does not mention missing photos
+
+- **Steps:** Open "Sell an item" and press "Publish item" without filling in anything.
+- **Expected:** Every missing field is marked, also the photos.
+- **Actual:** Only the text fields are marked. The seller learns about the missing photo at the second try.
+- **Fix:** The page adds the note about photos together with the errors of the server, and jumps to the first error.
+
+### BUG-010 On a phone, the bell stands in the middle of the header
+
+- **Steps:** Log in at a width of 375 px.
+- **Expected:** The bell is next to the menu button.
+- **Actual:** It stands between the logo and the menu button.
+- **Fix:** Only one element of the header takes the free space now.
