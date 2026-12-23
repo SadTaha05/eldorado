@@ -204,10 +204,6 @@ async function handleCommand(command) {
   gap: 0.75rem;
 }
 
-.header__tools:empty {
-  display: none;
-}
-
 .header__toggle {
   display: none;
   margin-left: auto;
@@ -232,7 +228,7 @@ async function handleCommand(command) {
     margin-left: 0;
   }
 
-  .header__toggle:first-of-type {
+  .header__inner:not(:has(.header__tools)) .header__toggle {
     margin-left: auto;
   }
 

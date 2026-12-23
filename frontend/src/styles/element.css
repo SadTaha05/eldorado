@@ -9,6 +9,8 @@
   --el-color-primary-dark-2: #092a30;
   --el-color-danger: var(--clay);
   --el-color-success: var(--leaf);
+  --el-color-warning: #8a6100; /* dark enough to read on a pale background */
+  --el-color-info: var(--ink-soft);
   --el-text-color-primary: var(--ink);
   --el-text-color-regular: var(--ink);
   --el-text-color-secondary: var(--ink-soft);
