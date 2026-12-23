@@ -1,11 +1,12 @@
 <script setup>
 // All text fields of an item. The pages "Sell an item" and "Edit item" both use it.
 // "values" is a reactive object from useForm, so the fields write directly into it.
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import PriceGuide from '@/modules/prices/PriceGuide.vue'
 import { http } from '@/api/http'
 import { CONDITION_LABELS } from '@/utils/format'
 
-defineProps({
+const props = defineProps({
   values: { type: Object, required: true },
   errors: { type: Object, required: true },
 })
@@ -23,6 +24,9 @@ async function load() {
   }
 }
 onMounted(load)
+
+// The text field contains "40". The price guide needs the number 40, or null for an empty field.
+const price = computed(() => (props.values.price === '' ? null : Number(props.values.price)))
 
 const isPast = (date) => date < new Date().setHours(0, 0, 0, 0)
 </script>
@@ -83,6 +87,7 @@ const isPast = (date) => date < new Date().setHours(0, 0, 0, 0)
       <el-switch v-model="values.isNegotiable" active-text="Buyers can offer less" />
     </el-form-item>
   </div>
+  <PriceGuide class="guide" :category-id="values.categoryId || null" :price="price" />
 
   <div class="pair">
     <el-form-item label="Meet-up point" :error="errors.meetupPointId" for="meetupPoint">
@@ -111,6 +116,10 @@ const isPast = (date) => date < new Date().setHours(0, 0, 0, 0)
   gap: 0 1.25rem;
 }
 
+.guide {
+  margin-bottom: 1.5rem;
+}
+
 .pair :deep(.el-date-editor) {
   width: 100%;
 }
@@ -120,4 +129,3 @@ const isPast = (date) => date < new Date().setHours(0, 0, 0, 0)
     grid-template-columns: 1fr;
   }
 }
-</style>
