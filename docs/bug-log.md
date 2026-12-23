@@ -162,3 +162,12 @@ Real defects that we found while building and testing El Dorado. The test report
 - **Expected:** The setup begins again.
 - **Actual:** The script saw tables, thought that everything was ready, and started a website without data.
 - **Fix:** All data is saved in one transaction, and the script looks for users, not for tables.
+
+### BUG-019 After an update, a click in an open tab does nothing
+
+- **Found:** Check of the public website after the second deployment. The log of the server showed two requests with 404.
+- **Steps:** Open the website. Put a new version online. Click "Browse" in the open tab.
+- **Expected:** The page opens.
+- **Actual:** Nothing happens. The new version has new file names, and the open tab asks for the old ones.
+- **Fix:** `router/newVersion.js` sees that a file is missing and opens the page again from the server, at most once in 20 seconds. Without a connection it shows a message.
+- **Test:** `frontend/tests/unit/newVersion.test.js`, and by hand with two versions of the website.
