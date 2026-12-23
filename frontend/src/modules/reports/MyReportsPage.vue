@@ -8,13 +8,11 @@ import { REPORT_REASONS, REPORT_STATUS } from './reportTexts'
 import { http } from '@/api/http'
 import { confirmAction } from '@/utils/dialogs'
 import { formatDate } from '@/utils/format'
-
 const reports = ref([])
 const isLoading = ref(true)
 const error = ref('')
 const edited = ref(null)
 const isDialogOpen = ref(false)
-
 async function load() {
   isLoading.value = true
   error.value = ''
@@ -27,12 +25,10 @@ async function load() {
   }
 }
 onMounted(load)
-
 function edit(report) {
   edited.value = report
   isDialogOpen.value = true
 }
-
 async function withdraw(report) {
   const isSure = await confirmAction({
     title: 'Withdraw this report?',
@@ -50,11 +46,9 @@ async function withdraw(report) {
   await load()
 }
 </script>
-
 <template>
   <div class="page reports">
     <h1>My reports</h1>
-
     <StateBlock
       :loading="isLoading"
       :error="error"
@@ -80,40 +74,33 @@ async function withdraw(report) {
         </div>
       </article>
     </StateBlock>
-
     <ReportDialog v-model="isDialogOpen" :report="edited" :name="edited?.target.name ?? ''" @saved="load" />
   </div>
 </template>
-
 <style scoped>
 .reports {
   display: grid;
   gap: 1.5rem;
   max-width: 840px;
 }
-
 .report {
   display: grid;
   gap: 0.6rem;
   padding: 1.5rem 0;
   border-top: 1px solid var(--line);
 }
-
 .report__header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 1rem;
 }
-
 .report__header h2 {
   font-size: var(--text-large);
 }
-
 .report__text {
   overflow-wrap: anywhere;
 }
-
 .report__answer {
   padding: 0.75rem 1rem;
   background: var(--mist);

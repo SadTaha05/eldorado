@@ -2,10 +2,8 @@
 import UserAvatar from '@/components/UserAvatar.vue'
 import UserRating from '@/components/UserRating.vue'
 import { formatDate } from '@/utils/format'
-
 defineProps({ seller: { type: Object, required: true } })
 </script>
-
 <template>
   <section class="seller">
     <UserAvatar :name="seller.name" :url="seller.avatarUrl" :size="56" />
@@ -22,7 +20,6 @@ defineProps({ seller: { type: Object, required: true } })
     </div>
   </section>
 </template>
-
 <style scoped>
 .seller {
   display: flex;
@@ -30,11 +27,9 @@ defineProps({ seller: { type: Object, required: true } })
   padding: 1.5rem;
   background: var(--mist);
 }
-
 .seller h2 {
   font-size: var(--text-large);
 }
-
 .seller__bio {
   margin-top: 0.5rem;
   overflow-wrap: anywhere;

@@ -2,9 +2,7 @@
 import { db, sequelize } from '../models/index.js'
 import { ApiError } from '../utils/ApiError.js'
 import { notify } from './notify.service.js'
-
 const UNFINISHED = ['OPEN', 'IN_REVIEW']
-
 const includes = () => [
   {
     model: db.Item,
@@ -17,7 +15,6 @@ const includes = () => [
   },
   { model: db.User, as: 'reportedUser', attributes: ['id', 'name', 'status'] },
 ]
-
 // One shape for both kinds of report, so the pages do not need two versions.
 function toTarget({ item, reportedUser }) {
   if (item) {
@@ -32,7 +29,6 @@ function toTarget({ item, reportedUser }) {
   }
   return { type: 'USER', id: reportedUser.id, name: reportedUser.name, status: reportedUser.status, user: reportedUser }
 }
-
 const toJson = (report) => ({
   id: report.id,
   target: toTarget(report),
@@ -43,17 +39,14 @@ const toJson = (report) => ({
   createdAt: report.createdAt,
   closedAt: report.closedAt,
 })
-
 async function findReport(id, options = {}) {
   const report = await db.Report.findByPk(id, options)
   if (!report) throw ApiError.notFound('This report does not exist.', 40406)
   return report
 }
-
 async function loadReport(id) {
   return toJson(await findReport(id, { include: includes() }))
 }
-
 async function checkTarget(user, { itemId, userId }) {
   if (itemId) {
     const item = await db.Item.findByPk(itemId)
@@ -67,14 +60,11 @@ async function checkTarget(user, { itemId, userId }) {
   const reportedUser = await db.User.findOne({ where: { id: userId, role: 'user', status: 'ACTIVE' } })
   if (!reportedUser) throw ApiError.notFound('This user does not exist or is no longer active.', 40402)
 }
-
 export async function createReport(user, { itemId, userId, reasonType, description }) {
   await checkTarget(user, { itemId, userId })
-
   const report = await sequelize.transaction(async (transaction) => {
     // Two clicks at the same moment wait for each other here, so only one report is saved.
     await db.User.findByPk(user.id, { transaction, lock: transaction.LOCK.UPDATE })
-
     const target = itemId ? { itemId } : { reportedUserId: userId }
     const existing = await db.Report.findOne({
       where: { reporterId: user.id, status: UNFINISHED, ...target },
@@ -87,7 +77,6 @@ export async function createReport(user, { itemId, userId, reasonType, descripti
   })
   return loadReport(report.id)
 }
-
 export async function listOwnReports(user) {
   const reports = await db.Report.findAll({
     where: { reporterId: user.id },
@@ -96,7 +85,6 @@ export async function listOwnReports(user) {
   })
   return reports.map(toJson)
 }
-
 // Only the author may change a report, and only before an admin has started to work on it.
 async function findOwnOpenReport(user, id) {
   const report = await findReport(id)
@@ -106,18 +94,15 @@ async function findOwnOpenReport(user, id) {
   }
   return report
 }
-
 export async function updateOwnReport(user, id, data) {
   const report = await findOwnOpenReport(user, id)
   await report.update(data)
   return loadReport(id)
 }
-
 export async function withdrawReport(user, id) {
   const report = await findOwnOpenReport(user, id)
   await report.destroy()
 }
-
 export async function listReports({ status, page, pageSize }) {
   const { rows, count } = await db.Report.findAndCountAll({
     where: status ? { status } : {},
@@ -135,11 +120,9 @@ export async function listReports({ status, page, pageSize }) {
   const items = rows.map((row) => ({ ...toJson(row), reporter: row.reporter, admin: row.admin }))
   return { items, total: count, page, pageSize, openCount }
 }
-
 export async function handleReport(admin, id, { status, note }) {
   await sequelize.transaction(async (transaction) => {
     const report = await findReport(id, { transaction, lock: transaction.LOCK.UPDATE })
-
     if (!UNFINISHED.includes(report.status)) {
       throw ApiError.conflict('This report is already closed.', 40932)
     }
@@ -147,7 +130,6 @@ export async function handleReport(admin, id, { status, note }) {
       await report.update({ status, handledBy: admin.id }, { transaction })
       return
     }
-
     await report.update({ status, adminNote: note, handledBy: admin.id, closedAt: new Date() }, { transaction })
     const result = status === 'RESOLVED' ? 'We acted on your report' : 'We closed your report without action'
     await notify(

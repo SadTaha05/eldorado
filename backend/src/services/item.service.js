@@ -4,24 +4,20 @@ import { db, sequelize } from '../models/index.js'
 import { ApiError } from '../utils/ApiError.js'
 import { campusDate } from '../utils/campusDate.js'
 import { likePattern } from '../utils/likePattern.js'
-
 const SORT_ORDERS = {
   newest: [['createdAt', 'DESC']],
   price_asc: [['price', 'ASC']],
   price_desc: [['price', 'DESC']],
   popular: [['viewCount', 'DESC']],
 }
-
 const LEAVING_SOON_DAYS = 14
 const VISIBLE_TO_EVERYONE = ['ON_SALE', 'RESERVED', 'SOLD']
-
 // Builds the WHERE part. Only filters that the visitor uses are added.
 export function buildSearchFilter(query) {
   const conditions = [
     { status: 'ON_SALE' },
     { availableUntil: { [Op.or]: [null, { [Op.gte]: campusDate() }] } },
   ]
-
   if (query.keyword) {
     conditions.push({
       [Op.or]: [
@@ -37,10 +33,8 @@ export function buildSearchFilter(query) {
   if (query.minPrice !== undefined) conditions.push({ price: { [Op.gte]: query.minPrice } })
   if (query.maxPrice !== undefined) conditions.push({ price: { [Op.lte]: query.maxPrice } })
   if (query.leavingSoon) conditions.push({ availableUntil: { [Op.lte]: campusDate(LEAVING_SOON_DAYS) } })
-
   return { [Op.and]: conditions }
 }
-
 // The data that every item card needs, loaded together with the items
 export const cardIncludes = () => [
   { model: db.User, as: 'seller', attributes: ['id', 'name'], where: { status: 'ACTIVE' } },
@@ -48,7 +42,6 @@ export const cardIncludes = () => [
   { model: db.MeetupPoint, as: 'meetupPoint', attributes: ['id', 'name'] },
   { model: db.ItemImage, as: 'images', attributes: ['filePath'], where: { sortOrder: 0 }, required: false },
 ]
-
 export function toCard(item) {
   return {
     id: item.id,
@@ -65,7 +58,6 @@ export function toCard(item) {
     seller: item.seller,
   }
 }
-
 export async function searchItems(query) {
   const { rows, count } = await db.Item.findAndCountAll({
     where: buildSearchFilter(query),
@@ -78,7 +70,6 @@ export async function searchItems(query) {
   })
   return { items: rows.map(toCard), total: count, page: query.page, pageSize: query.pageSize }
 }
-
 // Rating and number of trades are calculated here and never stored twice (3NF).
 export async function getSellerSummary(sellerId) {
   const [row] = await sequelize.query(
@@ -101,7 +92,6 @@ export async function getSellerSummary(sellerId) {
     averageRating: row.averageRating === null ? null : Number(row.averageRating),
   }
 }
-
 async function findSimilarItems(item) {
   const rows = await db.Item.findAll({
     where: {
@@ -114,7 +104,6 @@ async function findSimilarItems(item) {
   })
   return rows.map(toCard)
 }
-
 export async function getItem(id, viewer) {
   const item = await db.Item.findByPk(id, {
     include: [
@@ -125,25 +114,20 @@ export async function getItem(id, viewer) {
     ],
     order: [[{ model: db.ItemImage, as: 'images' }, 'sortOrder', 'ASC']],
   })
-
   const isOwner = viewer?.id === item?.sellerId
   const isAdmin = viewer?.role === 'admin'
   const isPublic = item && VISIBLE_TO_EVERYONE.includes(item.status) && item.seller.status === 'ACTIVE'
   const isHiddenFromOwner = item && ['DELETED', 'REMOVED'].includes(item.status)
-
   if (!item || !(isPublic || isAdmin || (isOwner && !isHiddenFromOwner))) {
     throw ApiError.notFound('This item does not exist or is no longer available.', 40401)
   }
-
   // A direct update: it must not touch the version that protects real changes.
   if (!isOwner && !isAdmin) {
     await sequelize.query('UPDATE items SET view_count = view_count + 1, updated_at = updated_at WHERE id = :id', {
       replacements: { id },
     })
   }
-
   const [sellerSummary, similarItems] = await Promise.all([getSellerSummary(item.sellerId), findSimilarItems(item)])
-
   return {
     ...toCard(item),
     description: item.description,

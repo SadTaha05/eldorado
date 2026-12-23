@@ -12,9 +12,7 @@ const MEANINGS = {
   415: 'The file is not a JPEG or PNG picture',
   429: 'Too many attempts',
 }
-
 const PRIVATE = [{ bearerAuth: [] }]
-
 export function describe({ tag, summary, login = false, params = [], query = {}, body, files, codes = [200] }) {
   const operation = {
     tags: [tag],
@@ -35,7 +33,6 @@ export function describe({ tag, summary, login = false, params = [], query = {},
   if (files) operation.requestBody = describeForm(body, files)
   return operation
 }
-
 // A form with text fields and one or more pictures
 function describeForm(body = {}, fileField) {
   const texts = Object.entries(body).map(([name, example]) => [name, { type: typeof example, example }])

@@ -7,7 +7,6 @@
     El Dorado
   </span>
 </template>
-
 <style scoped>
 .logo {
   display: inline-flex;
@@ -19,7 +18,6 @@
   letter-spacing: -0.03em;
   white-space: nowrap;
 }
-
 .logo__mark {
   width: 2.1rem;
   height: 2.1rem;

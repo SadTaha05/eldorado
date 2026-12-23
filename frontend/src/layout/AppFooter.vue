@@ -7,20 +7,17 @@
     </div>
   </footer>
 </template>
-
 <style scoped>
 .footer {
   background: var(--lake);
   color: #c4d8d9;
   font-size: var(--text-small);
 }
-
 .footer__inner {
   max-width: calc(var(--page-width) + 2 * var(--page-side));
   margin: 0 auto;
   padding: 2rem var(--page-side);
 }
-
 .footer__name {
   margin-bottom: 0.25rem;
   color: var(--paper);

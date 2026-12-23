@@ -2,10 +2,8 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadFolder } from '../utils/loadFolder.js'
-
 const folder = path.dirname(fileURLToPath(import.meta.url))
 const modules = await loadFolder(folder, '.docs.js')
-
 // Two modules can describe different methods of the same address, for example GET and PUT.
 function mergePaths(allPaths) {
   const merged = {}
@@ -14,7 +12,6 @@ function mergePaths(allPaths) {
   }
   return merged
 }
-
 export const openApiDocument = {
   openapi: '3.0.3',
   info: {

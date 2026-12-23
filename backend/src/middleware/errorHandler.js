@@ -2,11 +2,9 @@
 import { UniqueConstraintError, ForeignKeyConstraintError, OptimisticLockError } from 'sequelize'
 import { ApiError } from '../utils/ApiError.js'
 import { env } from '../config/env.js'
-
 export function notFoundHandler(req, res, next) {
   next(ApiError.notFound(`There is no endpoint ${req.method} ${req.path}.`, 40400))
 }
-
 function toApiError(error) {
   if (error instanceof ApiError) return error
   if (error instanceof UniqueConstraintError) return ApiError.conflict('This value already exists.', 40900)
@@ -24,16 +22,13 @@ function toApiError(error) {
   if (error.type === 'entity.too.large') return new ApiError(413, 41301, 'The request is too large.')
   return null
 }
-
 // Express recognises an error handler by its four parameters, so "next" must stay.
 export function errorHandler(error, req, res, next) {
   const known = toApiError(error)
-
   if (!known) {
     // The details go to the server log only. The browser never sees them.
     if (!env.isTest) console.error(error)
     return res.status(500).json({ code: 50001, message: 'Something went wrong on our side. Please try again.', data: null })
   }
-
   return res.status(known.status).json({ code: known.code, message: known.message, data: known.data })
 }

@@ -7,29 +7,24 @@ import StateBlock from '@/components/StateBlock.vue'
 import { REPORT_REASONS, REPORT_STATUS } from '@/modules/reports/reportTexts'
 import { usePagedList } from '@/utils/usePagedList'
 import { formatRelative } from '@/utils/format'
-
 const { filter, page, result, isLoading, error, load, search } = usePagedList('/admin/reports', { status: 'OPEN' })
 const selected = ref(null)
-
 function afterDecision() {
   selected.value = null
   load()
 }
 </script>
-
 <template>
   <header class="top">
     <h1>Reports</h1>
     <p class="muted">{{ result.openCount ?? 0 }} open</p>
   </header>
-
   <div class="filters">
     <el-select v-model="filter.status" :empty-values="[null]" :value-on-clear="null" aria-label="Status" @change="search">
       <el-option v-for="(status, value) in REPORT_STATUS" :key="value" :label="status.label" :value="value" />
       <el-option label="Every status" value="" />
     </el-select>
   </div>
-
   <StateBlock
     :loading="isLoading"
     :error="error"
@@ -69,10 +64,8 @@ function afterDecision() {
     </el-table>
     <ListPages v-model:page="page" :total="result.total" :page-size="result.pageSize" />
   </StateBlock>
-
   <ReportDetails :report="selected" @close="afterDecision" />
 </template>
-
 <style scoped src="./moderation.css"></style>
 <style scoped>
 .about {

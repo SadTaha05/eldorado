@@ -5,10 +5,8 @@
 // the user must not get an error: the file stays, and the job "unused pictures" deletes it later.
 import fs from 'node:fs/promises'
 import { setTimeout as wait } from 'node:timers/promises'
-
 const ATTEMPTS = 3
 const PAUSE = 100 // milliseconds
-
 export async function removeFile(fullPath) {
   for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
     try {

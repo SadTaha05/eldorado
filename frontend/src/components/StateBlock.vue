@@ -10,29 +10,24 @@ defineProps({
 })
 defineEmits(['retry'])
 </script>
-
 <template>
   <div v-if="loading" role="status" aria-label="Loading">
     <slot name="loading">
       <el-skeleton :rows="5" animated />
     </slot>
   </div>
-
   <div v-else-if="error" class="state" role="alert">
     <h2 class="state__title">This did not load</h2>
     <p class="muted">{{ error }}</p>
     <el-button type="primary" @click="$emit('retry')">Try again</el-button>
   </div>
-
   <div v-else-if="empty" class="state">
     <h2 class="state__title">{{ emptyTitle }}</h2>
     <p v-if="emptyText" class="muted">{{ emptyText }}</p>
     <slot name="empty-action" />
   </div>
-
   <slot v-else />
 </template>
-
 <style scoped>
 .state {
   display: grid;
@@ -41,7 +36,6 @@ defineEmits(['retry'])
   padding: 2.5rem;
   background: var(--mist);
 }
-
 .state__title {
   font-size: var(--text-large);
 }

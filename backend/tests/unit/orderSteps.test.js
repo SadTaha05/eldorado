@@ -3,6 +3,7 @@
 import { describe, it, expect } from 'vitest'
 import { findStep, OPEN_STATUSES, possibleSteps } from '../../src/utils/orderSteps.js'
 import { ORDER_STATUSES } from '../../src/validators/order.validator.js'
+
 const ROLES = ['buyer', 'seller', 'admin']
 
 // The complete list of what is allowed. Everything else must be refused.

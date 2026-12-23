@@ -4,17 +4,13 @@ import { api, loginAs, lastNotification } from './helpers.js'
 import { db } from '../src/models/index.js'
 import { ApiError } from '../src/utils/ApiError.js'
 import { listen } from '../src/utils/events.js'
-
 const AMINA = 2
 let admin
-
 const get = (url) => api().get(`/api${url}`).set('Authorization', admin)
 const change = (id, body) => api().put(`/api/admin/items/${id}`).set('Authorization', admin).send(body)
-
 beforeAll(async () => {
   admin = await loginAs('admin')
 })
-
 describe('list of all items', () => {
   it('shows every status and finds items by title', async () => {
     const all = await get('/admin/items')
@@ -23,7 +19,6 @@ describe('list of all items', () => {
     expect(sold.body.data.items.map((item) => item.title)).toEqual(['Frying pan', 'Bike lock', 'English dictionary'])
     expect((await get('/admin/items?keyword=lamp')).body.data.items).toHaveLength(1)
   })
-
   it('is closed for normal users', async () => {
     const amina = await loginAs('amina')
     expect((await api().get('/api/admin/items').set('Authorization', amina)).status).toBe(403)
@@ -31,14 +26,12 @@ describe('list of all items', () => {
     expect((await api().get('/api/admin/actions')).status).toBe(401)
   })
 })
-
 describe('moderation', () => {
   it('corrects the text and tells the seller', async () => {
     const response = await change(1, { title: 'Desk lamp, black', reason: 'The title was not clear' })
     expect(response.body.data).toMatchObject({ title: 'Desk lamp, black', status: 'ON_SALE' })
     expect(await lastNotification(AMINA)).toMatchObject({ type: 'ITEM', linkPath: '/items/1' })
   })
-
   it('checks the input', async () => {
     expect((await change(1, { title: 'Lamp' })).status).toBe(400) // no reason
     expect((await change(1, { reason: 'Nothing changes here' })).status).toBe(400)
@@ -46,7 +39,6 @@ describe('moderation', () => {
     expect((await change(1, { categoryId: 999, reason: 'Wrong category' })).status).toBe(400)
     expect((await change(9999, { status: 'REMOVED', reason: 'Not there' })).status).toBe(404)
   })
-
   it('cancels everything when another module refuses', async () => {
     let isRefusing = true
     listen('item.gone', ({ itemId }) => {
@@ -57,12 +49,10 @@ describe('moderation', () => {
     expect(await db.AdminAction.count({ where: { targetItemId: 4 } })).toBe(0)
     isRefusing = false
   })
-
   it('removes an item, records the decision and hides the item', async () => {
     expect((await change(4, { status: 'REMOVED', reason: 'Broken cable, not safe' })).status).toBe(200)
     expect((await api().get('/api/items/4')).status).toBe(404)
     expect((await lastNotification(AMINA)).content).toBe('An admin removed your item "Rice cooker, 1.6 litres": Broken cable, not safe')
-
     const records = await get('/admin/actions?action=REMOVE_ITEM')
     expect(records.body.data.items[0]).toMatchObject({
       reason: 'Broken cable, not safe',

@@ -1,12 +1,9 @@
 import { describe } from './helpers.js'
-
 const name = 'Categories and meet-up points'
 export const tag = { name, description: 'Public lists, and full management for admins' }
-
 const category = { name: 'Musical instruments', sortOrder: 9, isActive: true }
 const point = { name: 'Post office', description: 'Next to the parcel shelves', isActive: true }
 const params = ['id']
-
 export const paths = {
   '/categories': {
     get: describe({ tag: name, summary: 'Active categories with the number of items' }),

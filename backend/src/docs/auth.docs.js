@@ -1,8 +1,6 @@
 import { describe } from './helpers.js'
-
 const name = 'Accounts'
 export const tag = { name, description: 'Register, log in, log out, own account' }
-
 export const paths = {
   '/auth/register': {
     post: describe({

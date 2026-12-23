@@ -10,10 +10,7 @@ const meetAt = z.iso
   .datetime({ offset: true, error: 'Please choose a day and a time.' })
   .transform((text) => new Date(text))
   .refine((date) => date.getTime() > Date.now(), 'This time is over. Please choose a later time.')
-  .refine(
-    (date) => date.getTime() <= Date.now() + MAX_DAYS_AHEAD * DAY,
-    `Please meet within the next ${MAX_DAYS_AHEAD} days.`,
-  )
+  .refine((date) => date.getTime() <= Date.now() + MAX_DAYS_AHEAD * DAY, `Please meet within the next ${MAX_DAYS_AHEAD} days.`)
 
 export const editOrderSchema = z.object({
   offerPrice: z

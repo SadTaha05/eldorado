@@ -1,6 +1,5 @@
 // Table admin_actions: who decided what, when and why. Rows are only added, never changed.
 import { DataTypes } from 'sequelize'
-
 export function defineModel(sequelize) {
   return sequelize.define(
     'AdminAction',
@@ -16,7 +15,6 @@ export function defineModel(sequelize) {
     { tableName: 'admin_actions' },
   )
 }
-
 export function linkModel(db) {
   db.AdminAction.belongsTo(db.User, { as: 'admin', foreignKey: 'adminId' })
   db.AdminAction.belongsTo(db.User, { as: 'targetUser', foreignKey: 'targetUserId' })

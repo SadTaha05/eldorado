@@ -1,10 +1,7 @@
 import { describe } from './helpers.js'
-
 const name = 'Reports'
 export const tag = { name, description: 'Users report items or other users, admins decide' }
-
 const example = { reasonType: 'FAKE', description: 'The picture shows another product than the text.' }
-
 export const paths = {
   '/reports': {
     post: describe({

@@ -1,6 +1,5 @@
 // Table meetup_points: public places on campus where trades happen.
 import { DataTypes } from 'sequelize'
-
 export function defineModel(sequelize) {
   return sequelize.define(
     'MeetupPoint',

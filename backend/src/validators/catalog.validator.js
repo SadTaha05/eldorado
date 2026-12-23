@@ -1,9 +1,7 @@
 // Rules for the category form and the meet-up point form.
 import { z } from 'zod'
 import { englishText } from '../utils/textRules.js'
-
 const isActive = z.boolean({ error: 'Please choose active or inactive.' }).default(true)
-
 export const categorySchema = z.object({
   name: englishText('Name', 2, 50),
   sortOrder: z
@@ -14,7 +12,6 @@ export const categorySchema = z.object({
     .default(0),
   isActive,
 })
-
 export const meetupPointSchema = z.object({
   name: englishText('Name', 2, 80),
   description: englishText('Description', 0, 200).nullish(),

@@ -1,6 +1,7 @@
 // Unit tests for the rules of the order form.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { createOrderSchema } from '../../src/validators/order.validator.js'
+import { createOrderSchema, resolveSchema, stepSchema } from '../../src/validators/order.validator.js'
+
 const NOW = new Date('2026-12-23T10:00:00Z')
 const MINUTE = 60 * 1000
 const DAY = 24 * 60 * MINUTE
@@ -52,9 +53,19 @@ describe('offer price', () => {
 
 describe('texts', () => {
   it('the note is optional, but it must be English and short', () => {
+    expect(createOrderSchema.parse({ ...GOOD_ORDER, note: '' }).note).toBeNull()
     expect(isValid({ note: undefined })).toBe(true)
-    expect(isValid({ note: '' })).toBe(true)
-    expect(isValid({ note: 'Hello' })).toBe(true)
+    expect(isValid({ note: 'x'.repeat(300) })).toBe(true)
+    expect(isValid({ note: 'x'.repeat(301) })).toBe(false)
     expect(isValid({ note: '你好' })).toBe(false)
+  })
+
+  it('a reason has 5 to 200 characters', () => {
+    expect(stepSchema.safeParse({}).success).toBe(true)
+    expect(stepSchema.safeParse({ note: 'four' }).success).toBe(false)
+    expect(stepSchema.safeParse({ note: 'fives' }).success).toBe(true)
+    expect(stepSchema.safeParse({ note: 'x'.repeat(201) }).success).toBe(false)
+    expect(resolveSchema.safeParse({ result: 'COMPLETED' }).success).toBe(false)
+    expect(resolveSchema.safeParse({ result: 'PENDING', note: 'Wrong result' }).success).toBe(false)
   })
 })

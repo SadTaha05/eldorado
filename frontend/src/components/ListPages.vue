@@ -6,7 +6,6 @@ defineProps({
 })
 const page = defineModel('page', { type: Number, required: true })
 </script>
-
 <template>
   <el-pagination
     v-if="total > pageSize"
@@ -17,7 +16,6 @@ const page = defineModel('page', { type: Number, required: true })
     :total="total"
   />
 </template>
-
 <style scoped>
 .list-pages {
   margin-top: 1.5rem;

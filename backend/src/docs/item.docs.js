@@ -1,8 +1,6 @@
 import { describe } from './helpers.js'
-
 const name = 'Items'
 export const tag = { name, description: 'Search, filter and view items' }
-
 export const paths = {
   '/items': {
     get: describe({

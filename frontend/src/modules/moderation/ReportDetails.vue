@@ -7,16 +7,13 @@ import { REPORT_REASONS, REPORT_STATUS } from '@/modules/reports/reportTexts'
 import { http } from '@/api/http'
 import { askReason } from '@/utils/dialogs'
 import { ITEM_STATUS, formatDateTime } from '@/utils/format'
-
 const props = defineProps({ report: { type: Object, default: null } })
 const emit = defineEmits(['close'])
-
 const current = ref(null) // the newest state of the report
 const target = computed(() => current.value.target)
 const isUnfinished = computed(() => ['OPEN', 'IN_REVIEW'].includes(current.value.status))
 const canRemoveItem = computed(() => target.value.type === 'ITEM' && ['ON_SALE', 'RESERVED', 'OFF_SHELF'].includes(target.value.status))
 const canBlockUser = computed(() => target.value.user.status === 'ACTIVE')
-
 async function setStatus(body) {
   try {
     const answer = await http.put(`/admin/reports/${current.value.id}`, body)
@@ -27,7 +24,6 @@ async function setStatus(body) {
     return false
   }
 }
-
 // Opening a new report means that an admin works on it. The author cannot change it any more.
 watch(
   () => props.report,
@@ -37,11 +33,9 @@ watch(
     if (report.status === 'OPEN') setStatus({ status: 'IN_REVIEW' })
   },
 )
-
 async function remove() {
   if (await removeItem({ id: target.value.id, title: target.value.name })) target.value.status = 'REMOVED'
 }
-
 async function block() {
   const { user } = target.value
   const reason = await askReason({
@@ -58,7 +52,6 @@ async function block() {
     ElMessage.error(failure.message)
   }
 }
-
 async function closeReport(status) {
   const isResolved = status === 'RESOLVED'
   const note = await askReason({
@@ -73,18 +66,15 @@ async function closeReport(status) {
   }
 }
 </script>
-
 <template>
   <el-drawer :model-value="report !== null" title="Report" size="min(480px, 100vw)" @close="$emit('close')">
     <div v-if="current" class="details">
       <el-tag :type="REPORT_STATUS[current.status].type" disable-transitions>{{ REPORT_STATUS[current.status].label }}</el-tag>
-
       <section>
         <h2>{{ REPORT_REASONS[current.reasonType] }}</h2>
         <p class="details__text">{{ current.description }}</p>
         <p class="muted">{{ current.reporter.name }}, {{ formatDateTime(current.createdAt) }}</p>
       </section>
-
       <section class="target">
         <img v-if="target.coverUrl" :src="target.coverUrl" alt="" width="72" height="72" />
         <div>
@@ -99,7 +89,6 @@ async function closeReport(status) {
           </p>
         </div>
       </section>
-
       <template v-if="isUnfinished">
         <section class="step">
           <h3>1. Act, if it is necessary</h3>
@@ -124,29 +113,24 @@ async function closeReport(status) {
     </div>
   </el-drawer>
 </template>
-
 <style scoped>
 .details {
   display: grid;
   justify-items: start;
   gap: 1.5rem;
 }
-
 .details h2 {
   margin-bottom: 0.5rem;
   font-size: var(--text-large);
 }
-
 .details h3 {
   font-size: 1.1rem;
 }
-
 .details__text {
   margin-bottom: 0.35rem;
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
-
 .target {
   display: flex;
   gap: 1rem;
@@ -154,25 +138,21 @@ async function closeReport(status) {
   padding: 1rem;
   background: var(--mist);
 }
-
 .target img {
   flex: none;
   width: 72px;
   height: 72px;
   object-fit: cover;
 }
-
 .step {
   display: grid;
   gap: 0.6rem;
 }
-
 .step__buttons {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
 }
-
 .step__buttons .el-button {
   margin: 0;
 }

@@ -2,13 +2,10 @@
 // Nothing is written to the disk before the image service has checked the content.
 import multer from 'multer'
 import { ApiError } from '../utils/ApiError.js'
-
 const MEGABYTE = 1024 * 1024
 const ALLOWED_TYPES = ['image/jpeg', 'image/png']
-
 export const wrongPictureType = (fileName) =>
   new ApiError(415, 41501, `"${fileName}" is not a JPEG or PNG picture. Please choose another file.`)
-
 function toApiError(error, req, { maxFiles, maxMegabytes }) {
   if (!(error instanceof multer.MulterError)) return error
   if (error.code === 'LIMIT_FILE_SIZE') {
@@ -20,7 +17,6 @@ function toApiError(error, req, { maxFiles, maxMegabytes }) {
   }
   return ApiError.badRequest('The form could not be read. Please try again.')
 }
-
 // Example: uploadPictures('images', { maxFiles: 6, maxMegabytes: 5 })
 // The files are in req.files, the text fields in req.body.
 export function uploadPictures(fieldName, { maxFiles, maxMegabytes }) {
@@ -33,7 +29,6 @@ export function uploadPictures(fieldName, { maxFiles, maxMegabytes }) {
       done(ALLOWED_TYPES.includes(file.mimetype) ? null : wrongPictureType(file.originalname), true)
     },
   }).array(fieldName, maxFiles)
-
   return (req, res, next) => {
     receive(req, res, (error) => next(error && toApiError(error, req, { maxFiles, maxMegabytes })))
   }

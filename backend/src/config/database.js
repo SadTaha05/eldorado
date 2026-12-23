@@ -1,7 +1,6 @@
 // One shared connection pool to MySQL. Every model uses it.
 import { Sequelize } from 'sequelize'
 import { env } from './env.js'
-
 export const sequelize = new Sequelize(env.database.name, env.database.user, env.database.password, {
   host: env.database.host,
   port: env.database.port,

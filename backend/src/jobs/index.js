@@ -3,12 +3,9 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadFolder } from '../utils/loadFolder.js'
-
 const folder = path.dirname(fileURLToPath(import.meta.url))
-
 export async function startJobs() {
   const jobs = await loadFolder(folder, '.job.js')
-
   for (const { name, everyMinutes, run } of jobs) {
     const runSafely = async () => {
       try {

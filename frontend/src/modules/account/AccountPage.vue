@@ -9,10 +9,8 @@ import { useForm } from '@/utils/useForm'
 import { useSessionStore } from '@/stores/session'
 import { countryName } from '@/utils/countries'
 import { formatDate } from '@/utils/format'
-
 const session = useSessionStore()
 const user = computed(() => session.user)
-
 const STATUS_TEXT = {
   PENDING: {
     title: 'Waiting for approval',
@@ -22,10 +20,8 @@ const STATUS_TEXT = {
   REJECTED: { title: 'Not approved', text: 'Please correct your data and ask again.' },
 }
 const status = computed(() => STATUS_TEXT[user.value.status])
-
 const approval = useForm({ studentId: '', homeCountry: '' })
 const password = useForm({ currentPassword: '', newPassword: '' })
-
 onMounted(async () => {
   // The approval may have changed since the last visit
   await session.refresh().catch(() => {})
@@ -33,11 +29,9 @@ onMounted(async () => {
     approval.reset({ studentId: user.value.studentId, homeCountry: user.value.homeCountry })
   }
 })
-
 async function askAgain() {
   if (await approval.submit(session.askAgain)) ElMessage.success('Sent. An admin will check your account again.')
 }
-
 async function changePassword() {
   if (await password.submit(session.changePassword)) {
     password.reset()
@@ -45,7 +39,6 @@ async function changePassword() {
   }
 }
 </script>
-
 <template>
   <div v-if="user" class="page account">
     <header class="account__header">
@@ -55,12 +48,10 @@ async function changePassword() {
         <p class="muted">Member since {{ formatDate(user.createdAt) }}</p>
       </div>
     </header>
-
     <section v-if="!session.isAdmin" class="status" :class="`status--${user.status.toLowerCase()}`">
       <h2>{{ status.title }}</h2>
       <p>{{ status.text }}</p>
       <p v-if="user.rejectionReason"><strong>Reason:</strong> {{ user.rejectionReason }}</p>
-
       <el-form
         v-if="user.status === 'REJECTED'"
         class="status__form"
@@ -83,10 +74,8 @@ async function changePassword() {
         <el-button type="primary" native-type="submit" :loading="approval.isSending.value">Ask for approval again</el-button>
       </el-form>
     </section>
-
     <div class="account__columns">
       <ProfileForm v-if="!session.isAdmin" />
-
       <div class="account__column">
         <section>
           <h2>Private data</h2>
@@ -102,7 +91,6 @@ async function changePassword() {
             </template>
           </dl>
         </section>
-
         <section>
           <h2>Change password</h2>
           <el-form label-position="top" :disabled="password.isSending.value" @submit.prevent="changePassword">
@@ -144,24 +132,20 @@ async function changePassword() {
         </section>
       </div>
     </div>
-
     <CloseAccount v-if="!session.isAdmin" />
   </div>
 </template>
-
 <style scoped>
 .account {
   display: grid;
   gap: 2.5rem;
   max-width: 960px;
 }
-
 .account__header {
   display: flex;
   align-items: center;
   gap: 1.25rem;
 }
-
 .status {
   display: grid;
   gap: 0.5rem;
@@ -169,54 +153,44 @@ async function changePassword() {
   border-left: 8px solid var(--gold);
   background: var(--gold-pale);
 }
-
 .status--active {
   border-color: var(--leaf);
   background: #e5f1e9;
 }
-
 .status--rejected {
   border-color: var(--clay);
   background: #f9e6e1;
 }
-
 .status h2 {
   font-size: var(--text-large);
 }
-
 .status__form {
   max-width: 420px;
   margin-top: 1rem;
 }
-
 .account__columns {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
   gap: 3rem;
 }
-
 .account__column {
   display: grid;
   align-content: start;
   gap: 2.5rem;
 }
-
 .account__columns h2 {
   margin-bottom: 0.5rem;
   font-size: var(--text-large);
 }
-
 .data {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 0.75rem 1.5rem;
   margin: 1.25rem 0 0;
 }
-
 .data dt {
   color: var(--ink-soft);
 }
-
 .data dd {
   margin: 0;
   font-weight: 600;

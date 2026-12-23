@@ -1,7 +1,6 @@
 <script setup>
 import StateBlock from '@/components/StateBlock.vue'
 import { useCatalog } from './useCatalog'
-
 const { entries, isLoading, loadError, isDialogOpen, editedId, form, load, openCreate, openEdit, save, remove } = useCatalog({
   listPath: '/meetup-points',
   adminPath: '/admin/meetup-points',
@@ -10,13 +9,11 @@ const { entries, isLoading, loadError, isDialogOpen, editedId, form, load, openC
 })
 const { values, errors, generalError, isSending } = form
 </script>
-
 <template>
   <header class="top">
     <h1>Meet-up points</h1>
     <el-button type="primary" @click="openCreate">Add meet-up point</el-button>
   </header>
-
   <StateBlock
     :loading="isLoading"
     :error="loadError"
@@ -42,7 +39,6 @@ const { values, errors, generalError, isSending } = form
     </el-table>
     <p class="hint muted">A place that items or orders use cannot be deleted. Hide it instead.</p>
   </StateBlock>
-
   <el-dialog v-model="isDialogOpen" :title="editedId === null ? 'Add meet-up point' : 'Edit meet-up point'">
     <el-form label-position="top" :disabled="isSending" @submit.prevent="save">
       <el-alert v-if="generalError" :title="generalError" type="error" show-icon :closable="false" />
@@ -62,5 +58,4 @@ const { values, errors, generalError, isSending } = form
     </el-form>
   </el-dialog>
 </template>
-
 <style scoped src="./catalog.css"></style>

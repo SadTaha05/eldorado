@@ -1,13 +1,13 @@
 // The rules of the order process in one table. Nothing else decides who may do what.
 //
-// PENDING -> ACCEPTED -> HANDED_OVER -> COMPLETED
-// |           |             |
-// REJECTED    CANCELLED     DISPUTED -> COMPLETED or CANCELLED (an admin decides)
+//   PENDING -> ACCEPTED -> HANDED_OVER -> COMPLETED
+//      |          |             |
+//   REJECTED   CANCELLED     DISPUTED -> COMPLETED or CANCELLED (an admin decides)
 //
-// by: who may do this step
-// from: the status before
-// to: the status after
-// item: the new status of the item, if it changes
+// by:    who may do this step
+// from:  the status before
+// to:    the status after
+// item:  the new status of the item, if it changes
 const STEPS = [
   { name: 'accept', by: 'seller', from: 'PENDING', to: 'ACCEPTED', item: 'RESERVED' },
   { name: 'reject', by: 'seller', from: 'PENDING', to: 'REJECTED' },

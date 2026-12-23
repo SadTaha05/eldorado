@@ -1,6 +1,5 @@
 // Table users: one row per account.
 import { DataTypes } from 'sequelize'
-
 export function defineModel(sequelize) {
   const User = sequelize.define(
     'User',
@@ -21,7 +20,6 @@ export function defineModel(sequelize) {
     },
     { tableName: 'users' },
   )
-
   // For the owner and for admins. The password hash and token version stay in the server.
   User.prototype.toPrivateJson = function () {
     return {
@@ -37,6 +35,5 @@ export function defineModel(sequelize) {
       createdAt: this.createdAt,
     }
   }
-
   return User
 }

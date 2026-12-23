@@ -5,7 +5,6 @@
     <RouterLink to="/">Go to the home page</RouterLink>
   </div>
 </template>
-
 <style scoped>
 .not-found {
   display: grid;

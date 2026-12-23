@@ -5,17 +5,14 @@ import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useForm } from '@/utils/useForm'
 import { useSessionStore } from '@/stores/session'
-
 const session = useSessionStore()
 const router = useRouter()
 const isOpen = ref(false)
 const { values, errors, generalError, isSending, submit, reset } = useForm({ password: '' })
-
 function open() {
   reset()
   isOpen.value = true
 }
-
 async function close() {
   if (!(await submit(session.closeAccount))) return
   isOpen.value = false
@@ -23,7 +20,6 @@ async function close() {
   ElMessage.success('Your account is closed. Goodbye and good luck!')
 }
 </script>
-
 <template>
   <section class="close">
     <div>
@@ -31,7 +27,6 @@ async function close() {
       <p class="muted">For students who leave the university. Your personal data is deleted and your items disappear.</p>
     </div>
     <el-button type="danger" plain @click="open">Close my account</el-button>
-
     <el-dialog v-model="isOpen" title="Close your account?" append-to-body>
       <el-form label-position="top" :disabled="isSending" @submit.prevent="close">
         <p class="close__text">
@@ -50,7 +45,6 @@ async function close() {
     </el-dialog>
   </section>
 </template>
-
 <style scoped>
 .close {
   display: flex;
@@ -61,16 +55,13 @@ async function close() {
   padding-top: 2rem;
   border-top: 1px solid var(--line);
 }
-
 .close h2 {
   margin-bottom: 0.25rem;
   font-size: var(--text-large);
 }
-
 .close__text {
   margin-bottom: 1rem;
 }
-
 .close__buttons {
   display: flex;
   justify-content: flex-end;

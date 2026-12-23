@@ -2,9 +2,7 @@
 import { computed } from 'vue'
 import PriceTag from '@/components/PriceTag.vue'
 import { CONDITION_LABELS, formatRelative } from '@/utils/format'
-
 const props = defineProps({ item: { type: Object, required: true } })
-
 const LEAVING_SOON_DAYS = 14
 const leavingText = computed(() => {
   if (!props.item.availableUntil) return ''
@@ -14,7 +12,6 @@ const leavingText = computed(() => {
   return days === 1 ? '1 day left' : `${days} days left`
 })
 </script>
-
 <template>
   <article class="card">
     <div class="card__picture">
@@ -33,80 +30,66 @@ const leavingText = computed(() => {
     </p>
   </article>
 </template>
-
 <style scoped>
 .card {
   position: relative;
   display: flex;
   flex-direction: column;
 }
-
 .card__picture {
   position: relative;
   margin-bottom: 0.9rem;
 }
-
 .card__picture img {
   width: 100%;
   aspect-ratio: 1;
   background: var(--mist);
   object-fit: cover;
 }
-
 .card__price {
   position: absolute;
   bottom: 0.9rem;
   left: -0.4rem;
 }
-
 .card__title {
   font-size: 1.08rem;
   line-height: 1.25;
 }
-
 .card__title a {
   color: var(--ink);
   text-decoration: none;
 }
-
 .card__title a::after {
   position: absolute;
   inset: 0;
   content: '';
 }
-
 .card:hover .card__title a {
   text-decoration: underline;
   text-decoration-color: var(--gold);
   text-decoration-thickness: 3px;
 }
-
 .card__title a:focus-visible {
   outline: none;
 }
-
 .card:has(a:focus-visible) {
   outline: 3px solid var(--gold);
   outline-offset: 6px;
 }
-
 .card__place,
 .card__facts {
   color: var(--ink-soft);
   font-size: var(--text-small);
 }
-
 .card__place {
   margin-top: 0.3rem;
 }
-
 .card__facts {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0 1rem;
 }
-
 .card__leaving {
   color: var(--clay);
   font-weight: 700;

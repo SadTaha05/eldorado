@@ -1,13 +1,7 @@
-// Rules for the list of notifications. 
+// Rules for the list of notifications.
+import { z } from 'zod'
 
-import { z } from 'zod' 
-
- 
-
-export const listNotificationsSchema = z.object({ 
-
-  page: z.coerce.number().int().min(1).default(1), 
-
-  pageSize: z.coerce.number().int().min(1).max(50).default(10), 
-
-}) 
+export const listNotificationsSchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(50).default(10),
+})

@@ -1,17 +1,14 @@
 <script setup>
 // The gold price tag. It is the sign of El Dorado, so prices always look like this.
 import { formatPrice } from '@/utils/format'
-
 defineProps({
   price: { type: Number, required: true },
   large: { type: Boolean, default: false },
 })
 </script>
-
 <template>
   <span class="price-tag" :class="{ 'price-tag--large': large }">{{ formatPrice(price) }}</span>
 </template>
-
 <style scoped>
 .price-tag {
   --notch: 0.6em;
@@ -27,7 +24,6 @@ defineProps({
   white-space: nowrap;
   clip-path: polygon(var(--notch) 0, 100% 0, 100% 100%, var(--notch) 100%, 0 50%);
 }
-
 .price-tag--large {
   font-size: 1.9rem;
 }

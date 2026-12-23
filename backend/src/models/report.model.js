@@ -1,7 +1,6 @@
 // Table reports: a user tells the admins about a bad item or a bad user.
 // Exactly one of itemId and reportedUserId is filled. A CHECK rule in MySQL guarantees it.
 import { DataTypes } from 'sequelize'
-
 export function defineModel(sequelize) {
   return sequelize.define(
     'Report',
@@ -21,7 +20,6 @@ export function defineModel(sequelize) {
     { tableName: 'reports' },
   )
 }
-
 export function linkModel(db) {
   db.Report.belongsTo(db.User, { as: 'reporter', foreignKey: 'reporterId' })
   db.Report.belongsTo(db.User, { as: 'reportedUser', foreignKey: 'reportedUserId' })

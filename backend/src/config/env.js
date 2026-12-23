@@ -2,14 +2,10 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import dotenv from 'dotenv'
-
 const currentFolder = path.dirname(fileURLToPath(import.meta.url))
 export const BACKEND_ROOT = path.resolve(currentFolder, '../..')
-
 dotenv.config({ path: path.join(BACKEND_ROOT, '.env'), quiet: true })
-
 const isTest = process.env.NODE_ENV === 'test'
-
 function required(name) {
   const value = process.env[name]
   if (!value) {
@@ -17,10 +13,8 @@ function required(name) {
   }
   return value
 }
-
 const databaseName = process.env.DB_NAME || 'eldorado'
 const databaseHost = process.env.DB_HOST || '127.0.0.1'
-
 export const env = {
   isTest,
   port: Number(process.env.PORT) || 3000,
