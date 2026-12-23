@@ -1,0 +1,111 @@
+# Bug log
+
+Real defects that we found while building and testing El Dorado. The test report (D-3) uses this list.
+
+- **Severity:** Critical = a core feature fails or data is at risk. Major = an important feature fails. Minor = display or wording.
+- **Status:** New, Fixed (code changed), Verified (the test that found it passes, and the related tests were run again).
+
+| ID | Found | Title | Severity | Status |
+| --- | --- | --- | --- | --- |
+| BUG-001 | Day 1 | The backend cannot log in to MySQL 8.4 | Critical | Verified |
+| BUG-002 | Day 1 | A search for `%` or `_` finds every item | Major | Verified |
+| BUG-003 | Day 2 | Swagger loses endpoints that share one address | Minor | Verified |
+| BUG-004 | Day 2 | The list of installed packages contains a known weak version | Major | Verified |
+| BUG-005 | Day 2 | Admin filters show "Select" instead of the chosen "Every status" | Minor | Verified |
+| BUG-006 | Day 2 | The column "Open reports" is hidden behind the buttons | Minor | Verified |
+| BUG-007 | Day 2 | A form error stays visible after the field is corrected | Minor | Verified |
+| BUG-008 | Day 2 | An open trade is completed 8 hours too early | Critical | Verified |
+| BUG-009 | Day 2 | The form "Sell an item" does not mention missing photos | Minor | Verified |
+| BUG-010 | Day 2 | On a phone, the bell stands in the middle of the header | Minor | Verified |
+| BUG-011 | Day 2 | Placeholder text is too pale to read easily | Minor | Verified |
+| BUG-012 | Day 2 | On Windows, a locked picture causes an error although the new picture is saved | Major | Verified |
+
+## Details
+
+### BUG-001 The backend cannot log in to MySQL 8.4
+
+- **Steps:** Install MySQL 8.4, fill in `backend/.env`, run `npm run db:setup`.
+- **Expected:** The database is created.
+- **Actual:** The connection is refused. MySQL 8.4 sends a public key at login, and the driver does not accept it by default.
+- **Fix:** `allowPublicKeyRetrieval` is on, but only for a database on the same computer (`config/env.js`).
+
+### BUG-002 A search for `%` or `_` finds every item
+
+- **Steps:** Open the browse page and search for `%`.
+- **Expected:** No result, because no item contains this character.
+- **Actual:** All items are shown. The characters have a special meaning in SQL LIKE.
+- **Fix:** `utils/likePattern.js` escapes them.
+- **Test:** `item.test.js`, "treats special characters as normal text"; `unit/textRules.test.js`, "likePattern".
+
+### BUG-003 Swagger loses endpoints that share one address
+
+- **Steps:** Describe `GET /users/me` in one .docs.js file and `PUT /users/me` in another one. Open `/api/docs`.
+- **Expected:** Both methods are listed.
+- **Actual:** Only the method of the last file is listed.
+- **Fix:** `docs/index.js` merges the methods of each address.
+
+### BUG-004 The list of installed packages contains a known weak version
+
+- **Steps:** Run `npm audit --omit=dev` in the folder `backend`.
+- **Expected:** `found 0 vulnerabilities`.
+- **Actual:** A moderate warning for `uuid`, a package that Sequelize uses (GHSA-w5hq-g745-h8pq).
+- **Fix:** `overrides` in `package.json` installs `uuid` 11.1.1. The suggested command `npm audit fix --force` would have installed a very old Sequelize.
+
+### BUG-005 Admin filters show "Select" instead of the chosen "Every status"
+
+- **Steps:** Log in as admin and open Items.
+- **Expected:** The filter shows "Every status".
+- **Actual:** The filter looks empty, because Element Plus treats an empty text as "nothing chosen".
+- **Fix:** The filters tell Element Plus that only `null` means "nothing".
+
+### BUG-006 The column "Open reports" is hidden behind the buttons
+
+- **Steps:** Open the admin page Items at a width of 1280 px.
+- **Expected:** All columns can be read.
+- **Actual:** The fixed column with the buttons covers the number of open reports.
+- **Fix:** The number of reports is now part of the status column.
+
+### BUG-007 A form error stays visible after the field is corrected
+
+- **Steps:** Send a report with the description "short". Then write a longer text.
+- **Expected:** The red message disappears.
+- **Actual:** It stays until the form is sent again.
+- **Fix:** `utils/useForm.js` removes the error of a field as soon as its value changes.
+
+### BUG-008 An open trade is completed 8 hours too early
+
+- **Steps:** Run the server on a computer in China. Hand over an item. Wait 64 hours without a confirmation.
+- **Expected:** The system completes the trade after 72 hours.
+- **Actual:** The system completes it after 64 hours, so the buyer has less time to report a problem. Sequelize wrote the time limit in local time (UTC+8), but the database uses UTC.
+- **Fix:** MySQL calculates the limit itself: `UTC_TIMESTAMP() - INTERVAL 72 HOUR`.
+- **Test:** `order.test.js`, "completes a trade when the buyer is silent for 72 hours". It checks 71 and 73 hours.
+
+### BUG-009 The form "Sell an item" does not mention missing photos
+
+- **Steps:** Open "Sell an item" and press "Publish item" without filling in anything.
+- **Expected:** Every missing field is marked, also the photos.
+- **Actual:** Only the text fields are marked. The seller learns about the missing photo at the second try.
+- **Fix:** The page adds the note about photos together with the errors of the server, and jumps to the first error.
+
+### BUG-010 On a phone, the bell stands in the middle of the header
+
+- **Steps:** Log in at a width of 375 px.
+- **Expected:** The bell is next to the menu button.
+- **Actual:** It stands between the logo and the menu button.
+- **Fix:** Only one element of the header takes the free space now.
+
+### BUG-011 Placeholder text is too pale to read easily
+
+- **Steps:** Check the browse page with the accessibility tool axe.
+- **Expected:** A contrast of at least 4.5:1 (WCAG 2.1, level AA).
+- **Actual:** The text "Any condition" has a contrast of 4.14:1.
+- **Fix:** A darker colour in `styles/element.css`. The contrast is 5.5:1 now.
+
+### BUG-012 On Windows, a locked picture causes an error although the new picture is saved
+
+- **Found:** `npm test` on the Windows computer of Abdelouahed: 116 passed, 2 failed. On Linux all 118 tests passed.
+- **Steps:** Upload a profile picture. Open the saved file in another program, so that Windows locks it. Upload a new picture.
+- **Expected:** The new picture is shown, and the old file is deleted now or later.
+- **Actual:** The new picture is saved, but the user gets an error: `EBUSY: resource busy or locked`. Windows does not delete a file that is open. In our tests, the picture library Sharp kept the file open.
+- **Fix:** `utils/removeFile.js` tries three times. If the file is still locked, the user gets no error, and the job "unused pictures" deletes the file later. The test now gives Sharp the content instead of the file name, so the file is closed.
+- **Test:** `profile.test.js`, "cleans up files that nobody uses, but keeps the others". It imitates a locked file.

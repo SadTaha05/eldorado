@@ -4,6 +4,8 @@
 //   meta.title     text for the browser tab
 //   meta.requires  'guest', 'login', 'approved' or 'admin'
 //   meta.nav       { label, order }: adds a link to the header (or to the admin menu)
+//                  isMain: true shows this link as the gold button
+//   meta.menu      { label, order }: adds a link to the menu of the user
 import { createRouter, createWebHistory } from 'vue-router'
 import { setSessionEndHandler } from '@/api/http'
 import { useSessionStore } from '@/stores/session'

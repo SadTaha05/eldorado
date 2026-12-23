@@ -38,4 +38,6 @@ export const env = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '2h',
   frontendUrl: process.env.FRONTEND_URL || 'http://localhost:5173',
   uploadFolder: path.join(BACKEND_ROOT, 'uploads'),
+  // Pictures of the tests go to test-avatars and test-items. The tests delete them at the end.
+  uploadPrefix: isTest ? 'test-' : '',
 }

@@ -1,6 +1,10 @@
-// Runs once before all tests: creates a fresh test database with the demo data.
-import { setupDatabase } from '../scripts/db-setup.js'
+// Runs once after all tests: deletes the pictures that the tests uploaded.
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import { env } from '../src/config/env.js'
 
-export async function setup() {
-  await setupDatabase({ quiet: true })
+export async function teardown() {
+  for (const folder of ['test-avatars', 'test-items']) {
+    await fs.rm(path.join(env.uploadFolder, folder), { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
+  }
 }

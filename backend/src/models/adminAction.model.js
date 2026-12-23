@@ -20,4 +20,5 @@ export function defineModel(sequelize) {
 export function linkModel(db) {
   db.AdminAction.belongsTo(db.User, { as: 'admin', foreignKey: 'adminId' })
   db.AdminAction.belongsTo(db.User, { as: 'targetUser', foreignKey: 'targetUserId' })
+  db.AdminAction.belongsTo(db.Item, { as: 'targetItem', foreignKey: 'targetItemId' })
 }

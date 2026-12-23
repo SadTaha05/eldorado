@@ -36,6 +36,26 @@ export const useSessionStore = defineStore('session', () => {
   const register = async (form) => start(await http.post('/auth/register', form))
   const changePassword = async (form) => start(await http.put('/users/me/password', form))
 
+  async function saveProfile(form) {
+    user.value = await http.put('/users/me', form)
+  }
+
+  async function saveAvatar(file) {
+    const form = new FormData()
+    form.append('avatar', file)
+    user.value = await http.put('/users/me/avatar', form)
+  }
+
+  async function removeAvatar() {
+    await http.delete('/users/me/avatar')
+    await refresh()
+  }
+
+  async function closeAccount(form) {
+    await http.post('/users/me/close', form)
+    clear()
+  }
+
   async function askAgain(form) {
     user.value = await http.put('/users/me/approval', form)
   }
@@ -48,5 +68,22 @@ export const useSessionStore = defineStore('session', () => {
     }
   }
 
-  return { user, isLoggedIn, isAdmin, canTrade, clear, refresh, restore, login, register, changePassword, askAgain, logout }
+  return {
+    user,
+    isLoggedIn,
+    isAdmin,
+    canTrade,
+    clear,
+    refresh,
+    restore,
+    login,
+    register,
+    logout,
+    changePassword,
+    askAgain,
+    saveProfile,
+    saveAvatar,
+    removeAvatar,
+    closeAccount,
+  }
 })
