@@ -17,6 +17,7 @@ Real defects that we found while building and testing El Dorado. The test report
 | BUG-008 | Day 2 | An open trade is completed 8 hours too early | Critical | Verified |
 | BUG-009 | Day 2 | The form "Sell an item" does not mention missing photos | Minor | Verified |
 | BUG-010 | Day 2 | On a phone, the bell stands in the middle of the header | Minor | Verified |
+| BUG-011 | Day 2 | Placeholder text is too pale to read easily | Minor | Verified |
 
 ## Details
 
@@ -91,3 +92,10 @@ Real defects that we found while building and testing El Dorado. The test report
 - **Expected:** The bell is next to the menu button.
 - **Actual:** It stands between the logo and the menu button.
 - **Fix:** Only one element of the header takes the free space now.
+
+### BUG-011 Placeholder text is too pale to read easily
+
+- **Steps:** Check the browse page with the accessibility tool axe.
+- **Expected:** A contrast of at least 4.5:1 (WCAG 2.1, level AA).
+- **Actual:** The text "Any condition" has a contrast of 4.14:1.
+- **Fix:** A darker colour in `styles/element.css`. The contrast is 5.5:1 now.
