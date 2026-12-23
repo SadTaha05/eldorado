@@ -1,7 +1,8 @@
 <script setup>
 import { computed } from 'vue'
 import PriceTag from '@/components/PriceTag.vue'
-import { CONDITION_LABELS, formatRelative } from '@/utils/format'
+import HeartButton from '@/modules/favorites/HeartButton.vue'
+import { CONDITION_LABELS, ITEM_STATUS, formatRelative } from '@/utils/format'
 
 const props = defineProps({ item: { type: Object, required: true } })
 
@@ -18,8 +19,10 @@ const leavingText = computed(() => {
 <template>
   <article class="card">
     <div class="card__picture">
-      <img v-if="item.coverUrl" :src="item.coverUrl" :alt="item.title" loading="lazy" width="480" height="480" />
-      <PriceTag class="card__price" :price="item.price" />
+      <img v-if="item.coverUrl" :src="item.coverUrl" :alt="item.title" loading="lazy" width="480" height="480"/>
+      <PriceTag class="card__price" :price="item.price"/>
+      <span v-if="item.status !== 'ON_SALE'" class="card__status">{{ ITEM_STATUS[item.status].label }}</span>
+      <HeartButton v-if="item.id" class="card__heart" :item="item" small/>
     </div>
     <h3 class="card__title">
       <!-- The link covers the whole card -->
@@ -51,6 +54,30 @@ const leavingText = computed(() => {
   aspect-ratio: 1;
   background: var(--mist);
   object-fit: cover;
+}
+
+.card__picture:not(:has(img)) {
+  aspect-ratio: 1;
+  background: var(--mist);
+}
+
+.card__status {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0.25rem 0.75rem;
+  background: var(--lake);
+  color: var(--paper);
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+
+/* The heart must stay above the link that covers the whole card */
+.card__heart {
+  position: absolute;
+  z-index: 1;
+  top: 0.6rem;
+  right: 0.6rem;
 }
 
 .card__price {
