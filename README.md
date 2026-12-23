@@ -1,10 +1,10 @@
 # El Dorado
 
 **The second-hand trading platform for international students.**
-
-**Live website:** https://eldorado-nuist.up.railway.app
 Students of one campus buy and sell used things in English: books, bikes, lamps, kitchen items.
 Buyer and seller meet at a campus meet-up point, check the item and pay in person.
+
+**Live website:** https://eldorado-nuist.up.railway.app
 
 Course project T-05, Software Project Development Training, Nanjing University of Information Science and Technology.
 
