@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "description": "REST API of El Dorado, the second-hand trading platform for international students",
-  "engines": { "node": ">=22.12" },
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
@@ -15,6 +17,7 @@
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
+    "compression": "^1.8.2",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
@@ -25,10 +28,12 @@
     "mysql2": "^3.27.0",
     "sequelize": "^6.37.8",
     "sharp": "^0.35.6",
+    "socket.io": "^4.8.4",
     "swagger-ui-express": "^5.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "socket.io-client": "^4.8.4",
     "supertest": "^7.3.2",
     "vitest": "^5.1.2"
   },

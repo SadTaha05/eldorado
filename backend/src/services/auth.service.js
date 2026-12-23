@@ -1,6 +1,7 @@
 // Business rules for accounts: register, log in, log out, change password.
 import bcrypt from 'bcryptjs'
 import { db } from '../models/index.js'
+import { endLive } from '../live/index.js'
 import { ApiError } from '../utils/ApiError.js'
 import { createToken } from '../utils/token.js'
 import { checkNotLocked, recordFailure, clearFailures } from './loginGuard.service.js'
@@ -54,6 +55,7 @@ export async function login({ email, password }) {
 // A higher token version makes all tokens of this account invalid, on every device.
 export async function logout(user) {
   await user.increment('tokenVersion')
+  endLive(user.id)
 }
 
 export async function changePassword(user, { currentPassword, newPassword }) {
@@ -66,6 +68,7 @@ export async function changePassword(user, { currentPassword, newPassword }) {
   user.password = await bcrypt.hash(newPassword, WORK_FACTOR)
   user.tokenVersion += 1
   await user.save()
+  endLive(user.id)
   return { token: createToken(user), user: user.toPrivateJson() }
 }
 

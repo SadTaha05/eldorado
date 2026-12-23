@@ -1,6 +1,7 @@
 // Business rules for admins: approve, reject, block and edit users.
 import { Op } from 'sequelize'
 import { db, sequelize } from '../models/index.js'
+import { endLive } from '../live/index.js'
 import { ApiError } from '../utils/ApiError.js'
 import { likePattern } from '../utils/likePattern.js'
 import { notify } from './notify.service.js'
@@ -87,7 +88,10 @@ export async function updateUser(admin, id, { name, role, status, reason }) {
         throw ApiError.conflict(`An account with the status ${user.status} cannot become ${status}.`, 40912)
       }
       user.status = status
-      if (status === 'BLOCKED') user.tokenVersion += 1
+      if (status === 'BLOCKED') {
+        user.tokenVersion += 1
+        transaction.afterCommit(() => endLive(user.id))
+      }
       actions.push(action)
     }
     if ((name && name !== user.name) || (role && role !== user.role)) {

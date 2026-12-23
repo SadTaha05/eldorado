@@ -3,11 +3,9 @@ import { db } from '../models/index.js'
 import { verifyToken } from '../utils/token.js'
 import { ApiError } from '../utils/ApiError.js'
 
-async function findUserFromHeader(req) {
-  const header = req.get('authorization') || ''
-  if (!header.startsWith('Bearer ')) return null
-
-  const payload = verifyToken(header.slice(7))
+// Used by REST requests and by the live connection
+export async function findUserByToken(token) {
+  const payload = verifyToken(token)
   if (!payload) return null
 
   const user = await db.User.findByPk(payload.userId)
@@ -17,6 +15,11 @@ async function findUserFromHeader(req) {
   if (user.tokenVersion !== payload.tokenVersion) return null
   if (user.status === 'BLOCKED' || user.status === 'CLOSED') return null
   return user
+}
+
+async function findUserFromHeader(req) {
+  const header = req.get('authorization') || ''
+  return header.startsWith('Bearer ') ? findUserByToken(header.slice(7)) : null
 }
 
 // 401 when nobody is logged in
