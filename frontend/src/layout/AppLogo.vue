@@ -14,14 +14,27 @@
   align-items: center;
   gap: 0.6rem;
   font-family: var(--font-display);
-  font-size: 1.45rem;
+  font-size: 1.5rem;
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   white-space: nowrap;
 }
 
 .logo__mark {
-  width: 2.1rem;
-  height: 2.1rem;
+  width: 2.2rem;
+  height: 2.2rem;
+}
+
+/* The logo is a gold coin, so it turns like one */
+@media (prefers-reduced-motion: no-preference) {
+  .logo:hover .logo__mark {
+    animation: turn-coin 0.8s var(--settle);
+  }
+
+  @keyframes turn-coin {
+    to {
+      transform: rotateY(360deg);
+    }
+  }
 }
 </style>

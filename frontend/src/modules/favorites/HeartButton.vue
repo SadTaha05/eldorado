@@ -1,6 +1,6 @@
 <script setup>
 // The heart that saves an item. Small on the cards, with text on the item page.
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useFavoritesStore } from '@/stores/favorites'
@@ -18,6 +18,7 @@ const route = useRoute()
 
 const isVisible = computed(() => !session.isAdmin && props.item.seller?.id !== session.user?.id)
 const isSaved = computed(() => favorites.isSaved(props.item.id))
+const wasJustSaved = ref(false)
 const label = computed(() => (isSaved.value ? 'Saved' : 'Save'))
 
 async function toggle() {
@@ -25,6 +26,7 @@ async function toggle() {
   if (!session.canTrade) return ElMessage.warning('You can save items after an admin approves your account.')
   try {
     await favorites.toggle(props.item)
+    wasJustSaved.value = isSaved.value
   } catch (failure) {
     ElMessage.error(failure.message)
   }
@@ -36,7 +38,8 @@ async function toggle() {
     v-if="isVisible"
     type="button"
     class="heart"
-    :class="{ 'heart--small': small, 'heart--saved': isSaved }"
+    :class="{ 'heart--small': small, 'heart--saved': isSaved, 'heart--beats': wasJustSaved }"
+    @animationend="wasJustSaved = false"
     :aria-pressed="isSaved"
     :aria-label="small ? `${label}: ${item.title}` : undefined"
     @click="toggle"
@@ -87,5 +90,31 @@ async function toggle() {
   padding: 0;
   border: 0;
   border-radius: 50%;
+}
+
+/* A heartbeat and a gold ring when the item is saved */
+@media (prefers-reduced-motion: no-preference) {
+  .heart--beats svg {
+    animation: beat 0.5s var(--spring);
+  }
+
+  .heart--small.heart--beats {
+    animation: ring 0.6s ease-out;
+  }
+
+  @keyframes beat {
+    from {
+      transform: scale(0.4);
+    }
+  }
+
+  @keyframes ring {
+    from {
+      box-shadow: 0 0 0 0 var(--gold);
+    }
+    to {
+      box-shadow: 0 0 0 16px rgb(242 183 5 / 0);
+    }
+  }
 }
 </style>
