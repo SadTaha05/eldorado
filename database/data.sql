@@ -97,3 +97,15 @@ INSERT INTO admin_actions (admin_id, action, target_user_id, reason, created_at)
 (1, 'APPROVE_USER', 5, 'Student ID and home country checked', NOW() - INTERVAL 149 DAY),
 (1, 'APPROVE_USER', 6, 'Student ID and home country checked', NOW() - INTERVAL 139 DAY),
 (1, 'APPROVE_USER', 7, 'Student ID and home country checked', NOW() - INTERVAL 59 DAY);
+
+-- Two open requests for the suitcase of Amina, so the demo starts with something to decide.
+INSERT INTO orders (id, item_id, buyer_id, meetup_point_id, offer_price, meet_at, note, status, created_at) VALUES
+(4, 19, 7, 2, 85.00, NOW() + INTERVAL 1 DAY, 'I fly home next week. Does the lock work?', 'PENDING', NOW() - INTERVAL 5 HOUR),
+(5, 19, 6, 1, 95.00, NOW() + INTERVAL 2 DAY, NULL, 'PENDING', NOW() - INTERVAL 1 HOUR);
+
+INSERT INTO order_status_logs (order_id, status, changed_by, created_at) VALUES
+(4, 'PENDING', 7, NOW() - INTERVAL 5 HOUR), (5, 'PENDING', 6, NOW() - INTERVAL 1 HOUR);
+
+INSERT INTO notifications (user_id, type, content, link_path, created_at) VALUES
+(2, 'ORDER', 'Omar wants to buy "Large suitcase with four wheels" for ¥85.', '/orders/4', NOW() - INTERVAL 5 HOUR),
+(2, 'ORDER', 'Linh wants to buy "Large suitcase with four wheels" for ¥95.', '/orders/5', NOW() - INTERVAL 1 HOUR);
