@@ -1,5 +1,5 @@
 <script setup>
-// Admins approve new accounts here, and block or unblock users.
+// Admins approve new accounts here, block or unblock users, and open one account to edit it.
 import { onMounted, reactive, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import StateBlock from '@/components/StateBlock.vue'
@@ -158,7 +158,7 @@ const block = (user) =>
     />
   </StateBlock>
 
-  <UserDetails :user-id="selectedId" @close="selectedId = null" />
+  <UserDetails :user-id="selectedId" @close="selectedId = null" @changed="load" />
 </template>
 
 <style scoped>
