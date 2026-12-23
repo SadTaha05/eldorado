@@ -9,7 +9,7 @@ Course project T-05, Software Project Development Training, Nanjing University o
 | Team member | Student ID | GitHub | Main area |
 | --- | --- | --- | --- |
 | SAD TAHA | 202353080075 | SadTaha05 | Project foundation, design, accounts, security, reports, dashboard, live updates |
-| BOUGNI YAHYA | 202353080068 | Yahyabg2 | Items, pictures, search, favourites, reviews |
+| BOUGNI YAHYA | 202353080068 | Yahyabg21 | Items, pictures, search, favourites, reviews |
 | OUSSA ABDELOUAHED | 202353080001 | abdelouahedoussa5-svg | Database, user approval, categories, orders, chat, notifications |
 
 ## Technology
@@ -17,7 +17,7 @@ Course project T-05, Software Project Development Training, Nanjing University o
 | Part | Technology |
 | --- | --- |
 | Frontend | Vue 3 (Composition API), Vite, Element Plus, Pinia, Vue Router, Axios |
-| Backend | Node.js, Express 5, Sequelize (ORM), JWT, bcrypt, Zod |
+| Backend | Node.js, Express 5, Sequelize (ORM), JWT, bcrypt, Zod, Multer and Sharp (pictures) |
 | Database | MySQL 8.4, 14 tables in third normal form, foreign keys enforced |
 | Tests | Vitest, Supertest |
 | API documentation | Swagger UI |
@@ -90,17 +90,24 @@ These accounts are only for the demo. All people and student IDs are invented.
 - [x] Admin: categories and meet-up points
 - [x] Search with filters, sorting and pages
 - [x] Item page with seller rating and similar items
+- [x] Public profile with rating, own picture, closing the own account
+- [x] Report an item or a user; an admin checks it, acts, and answers
+- [x] Admin: correct or remove items, records of all decisions
 - [ ] Publish and edit items with pictures, favourites
 - [ ] Orders with status history, disputes
-- [ ] Reports, reviews, notifications
+- [ ] Reviews, notifications
 - [ ] Live chat, dashboard with charts
 
 ## Tests
 
 ```bash
 cd backend
-npm test
+npm test            # all tests
+npm run test:unit   # only the fast unit tests, without a database
+npm run test:api    # only the API tests
 ```
+
+Defects that we found are in [docs/bug-log.md](docs/bug-log.md).
 
 The tests use their own database (`eldorado_test`), so your data stays as it is.
 
