@@ -1,4 +1,4 @@
-}// Business rules for orders: request, edit, and all steps until the trade is finished. 
+// Business rules for orders: request, edit, and all steps until the trade is finished. 
 
 // Which step is allowed when is written in utils/orderSteps.js 
 

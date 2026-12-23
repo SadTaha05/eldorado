@@ -1,16 +1,22 @@
 <script setup> 
 
-// The bell in the header with the number of unread notifications 
+// All notifications, the newest first. 
 
-import { ref } from 'vue' 
+import { watch } from 'vue' 
 
-import { Bell } from '@element-plus/icons-vue' 
+import { ElMessage } from 'element-plus' 
 
 import { useOpenNotification } from './useOpenNotification' 
+
+import ListPages from '@/components/ListPages.vue' 
+
+import StateBlock from '@/components/StateBlock.vue' 
 
 import { useNotificationsStore } from '@/stores/notifications' 
 
 import { formatRelative } from '@/utils/format' 
+
+import { usePagedList } from '@/utils/usePagedList' 
 
  
 
@@ -18,15 +24,29 @@ const store = useNotificationsStore()
 
 const openNotification = useOpenNotification() 
 
-const isOpen = ref(false) 
+const { page, result, isLoading, error, load } = usePagedList('/notifications') 
 
  
 
-async function open(notification) { 
+// The bell found something new, or something was read there 
 
-  isOpen.value = false 
+watch(() => store.unreadCount, load) 
 
-  await openNotification(notification) 
+ 
+
+async function run(request) { 
+
+  try { 
+
+    await request() 
+
+    await load() 
+
+  } catch (failure) { 
+
+    ElMessage.error(failure.message) 
+
+  } 
 
 } 
 
@@ -36,29 +56,37 @@ async function open(notification) {
 
 <template> 
 
-  <el-popover v-model:visible="isOpen" trigger="click" placement="bottom-end" width="min(360px, 92vw)"> 
+  <div class="page notifications"> 
 
-    <template #reference> 
+    <header class="top"> 
 
-      <button type="button" class="bell" :aria-label="`Notifications, ${store.unreadCount} unread`"> 
+      <h1>Notifications</h1> 
 
-        <el-icon :size="24"><Bell /></el-icon> 
+      <el-button v-if="store.unreadCount" @click="run(store.markAllAsRead)">Mark all as read</el-button> 
 
-        <span v-if="store.unreadCount" class="bell__count">{{ store.unreadCount > 99 ? '99+' : store.unreadCount }}</span> 
-
-      </button> 
-
-    </template> 
+    </header> 
 
  
 
-    <p v-if="store.newest.length === 0" class="muted">No notifications yet.</p> 
+    <StateBlock 
 
-    <ul v-else class="list"> 
+      :loading="isLoading && result.items.length === 0" 
 
-      <li v-for="notification in store.newest" :key="notification.id"> 
+      :error="error" 
 
-        <button type="button" class="entry" :class="{ 'entry--unread': !notification.isRead }" @click="open(notification)"> 
+      :empty="result.items.length === 0" 
+
+      empty-title="No notifications yet" 
+
+      empty-text="You find news about your orders, your items and your account here." 
+
+      @retry="load" 
+
+    > 
+
+      <article v-for="notification in result.items" :key="notification.id" class="entry" :class="{ 'entry--unread': !notification.isRead }"> 
+
+        <button type="button" class="entry__text" @click="openNotification(notification)"> 
 
           {{ notification.content }} 
 
@@ -66,19 +94,15 @@ async function open(notification) {
 
         </button> 
 
-      </li> 
+        <el-button text @click="run(() => store.remove(notification))">Delete</el-button> 
 
-    </ul> 
+      </article> 
 
-    <div class="footer"> 
+      <ListPages v-model:page="page" :total="result.total" :page-size="result.pageSize" /> 
 
-      <RouterLink to="/notifications" @click="isOpen = false">See all</RouterLink> 
+    </StateBlock> 
 
-      <el-button v-if="store.unreadCount" link type="primary" @click="store.markAllAsRead">Mark all as read</el-button> 
-
-    </div> 
-
-  </el-popover> 
+  </div> 
 
 </template> 
 
@@ -86,63 +110,27 @@ async function open(notification) {
 
 <style scoped> 
 
-.bell { 
+.notifications { 
 
-  position: relative; 
-
-  display: grid; 
-
-  padding: 0.5rem; 
-
-  border: 0; 
-
-  background: none; 
-
-  color: var(--paper); 
-
-  cursor: pointer; 
+  max-width: 840px; 
 
 } 
 
  
 
-.bell__count { 
+.top { 
 
-  position: absolute; 
+  display: flex; 
 
-  top: 0; 
+  flex-wrap: wrap; 
 
-  right: 0; 
+  align-items: center; 
 
-  min-width: 20px; 
+  justify-content: space-between; 
 
-  padding: 0 5px; 
+  gap: 1rem; 
 
-  border-radius: 10px; 
-
-  background: var(--gold); 
-
-  color: var(--ink); 
-
-  font-size: 0.8rem; 
-
-  font-weight: 700; 
-
-  line-height: 20px; 
-
-  text-align: center; 
-
-} 
-
- 
-
-.list { 
-
-  margin: 0; 
-
-  padding: 0; 
-
-  list-style: none; 
+  margin-bottom: 1.5rem; 
 
 } 
 
@@ -150,25 +138,47 @@ async function open(notification) {
 
 .entry { 
 
-  display: grid; 
+  display: flex; 
 
-  width: 100%; 
+  align-items: center; 
 
-  gap: 0.15rem; 
-
-  padding: 0.75rem; 
-
-  border: 0; 
+  gap: 0.5rem; 
 
   border-bottom: 1px solid var(--line); 
+
+} 
+
+ 
+
+.entry--unread { 
+
+  box-shadow: inset 4px 0 0 var(--gold); 
+
+} 
+
+ 
+
+.entry__text { 
+
+  display: grid; 
+
+  flex: 1; 
+
+  gap: 0.2rem; 
+
+  min-width: 0; 
+
+  padding: 1rem; 
+
+  border: 0; 
 
   background: none; 
 
   color: var(--ink); 
 
-  font-size: 0.95rem; 
+  font-size: 1rem; 
 
-  line-height: 1.4; 
+  line-height: 1.45; 
 
   text-align: left; 
 
@@ -180,7 +190,7 @@ async function open(notification) {
 
  
 
-.entry:hover { 
+.entry__text:hover { 
 
   background: var(--mist); 
 
@@ -188,9 +198,7 @@ async function open(notification) {
 
  
 
-.entry--unread { 
-
-  box-shadow: inset 4px 0 0 var(--gold); 
+.entry--unread .entry__text { 
 
   font-weight: 600; 
 
@@ -198,7 +206,7 @@ async function open(notification) {
 
  
 
-.entry .muted { 
+.entry__text .muted { 
 
   font-size: var(--text-small); 
 
@@ -206,16 +214,4 @@ async function open(notification) {
 
 } 
 
- 
-
-.footer { 
-
-  display: flex; 
-
-  justify-content: space-between; 
-
-  padding-top: 0.75rem; 
-
-} 
-
-</style>
+</style> 
