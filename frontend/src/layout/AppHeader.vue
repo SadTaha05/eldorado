@@ -55,7 +55,7 @@ async function handleCommand(command) {
     <div class="header__inner">
       <RouterLink to="/" class="header__logo" aria-label="El Dorado, home page"><AppLogo /></RouterLink>
 
-      <form class="header__search" role="search" @submit.prevent="search">
+      <form class="header__search" role="search" aria-label="Search in the header" @submit.prevent="search">
         <el-input v-model="keyword" placeholder="Search for books, bikes, lamps" aria-label="Search items" maxlength="80">
           <template #suffix>
             <button class="header__search-button" type="submit" aria-label="Search">

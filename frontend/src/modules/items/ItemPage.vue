@@ -132,7 +132,7 @@ watch(() => route.params.id, load, { immediate: true })
   display: none;
 }
 
-.item__actions .el-button {
+.item__actions :deep(.el-button) {
   margin: 0;
 }
 
