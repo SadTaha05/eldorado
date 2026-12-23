@@ -1,7 +1,8 @@
 // API tests for public profiles, the own profile, the picture and closing an account.
 import fs from 'node:fs'
 import path from 'node:path'
-import { describe, it, expect, beforeAll } from 'vitest'
+import fsPromises from 'node:fs/promises'
+import { describe, it, expect, beforeAll, vi } from 'vitest'
 import sharp from 'sharp'
 import { api, loginAs, makePicture } from './helpers.js'
 import { db, sequelize } from '../src/models/index.js'
@@ -69,7 +70,8 @@ describe('picture', () => {
 
     const response = await sendAvatar(photo)
     expect(response.status).toBe(200)
-    const saved = await sharp(diskPath(response.body.data.avatarUrl)).metadata()
+    // Read the file first. With the file name, sharp would keep the file open, and Windows could not delete it.
+    const saved = await sharp(fs.readFileSync(diskPath(response.body.data.avatarUrl))).metadata()
     expect(saved).toMatchObject({ width: 320, height: 320, format: 'webp' })
     expect(saved.exif).toBeUndefined()
   })
@@ -100,8 +102,21 @@ describe('picture', () => {
     const used = diskPath((await sendAvatar(await makePicture())).body.data.avatarUrl)
     const unused = path.join(path.dirname(used), 'old.webp')
     fs.copyFileSync(used, unused)
+
+    // Another program has the file open: nobody gets an error, and the next run deletes it
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const locked = vi.spyOn(fsPromises, 'rm').mockRejectedValue(new Error('EBUSY: resource busy or locked'))
+    expect((await sendAvatar(await makePicture())).status).toBe(200)
+    expect(await deleteUnusedPictures({ minimumAge: -1 })).toBeNull()
+    expect(fs.existsSync(unused)).toBe(true)
+    expect(warning).toHaveBeenCalled()
+    locked.mockRestore()
+    warning.mockRestore()
+
+    const current = diskPath((await sendAvatar(await makePicture())).body.data.avatarUrl)
     await deleteUnusedPictures({ minimumAge: -1 })
-    expect(fs.existsSync(used)).toBe(true)
+    expect(fs.existsSync(current)).toBe(true)
+    expect(fs.existsSync(used)).toBe(false)
     expect(fs.existsSync(unused)).toBe(false)
   })
 })

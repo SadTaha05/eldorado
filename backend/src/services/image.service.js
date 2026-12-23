@@ -10,6 +10,7 @@ import { randomUUID } from 'node:crypto'
 import sharp from 'sharp'
 import { env } from '../config/env.js'
 import { ApiError } from '../utils/ApiError.js'
+import { removeFile } from '../utils/removeFile.js'
 import { wrongPictureType } from '../middleware/upload.js'
 
 const ALLOWED_FORMATS = ['jpeg', 'png']
@@ -65,5 +66,5 @@ export async function savePictures(files, options) {
 // The demo pictures belong to the project, so they always stay.
 export async function deletePictures(filePaths) {
   const own = filePaths.filter((filePath) => filePath && !filePath.startsWith('demo/'))
-  await Promise.all(own.map((filePath) => fs.rm(fullPath(filePath), { force: true })))
+  await Promise.all(own.map((filePath) => removeFile(fullPath(filePath))))
 }

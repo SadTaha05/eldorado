@@ -5,6 +5,7 @@ import path from 'node:path'
 import { QueryTypes } from 'sequelize'
 import { env } from '../config/env.js'
 import { sequelize } from '../models/index.js'
+import { removeFile } from '../utils/removeFile.js'
 
 const FOLDERS = ['avatars', 'items']
 const DAY = 24 * 60 * 60 * 1000
@@ -27,8 +28,7 @@ export async function run({ minimumAge = DAY } = {}) {
       const { mtimeMs } = await fs.stat(fullPath)
       // A new file may belong to an upload that is still running
       if (used.has(`${folder}/${file}`) || Date.now() - mtimeMs < minimumAge) continue
-      await fs.rm(fullPath, { force: true })
-      count += 1
+      if (await removeFile(fullPath)) count += 1
     }
   }
   return count > 0 ? `${count} files deleted` : null

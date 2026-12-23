@@ -18,6 +18,7 @@ Real defects that we found while building and testing El Dorado. The test report
 | BUG-009 | Day 2 | The form "Sell an item" does not mention missing photos | Minor | Verified |
 | BUG-010 | Day 2 | On a phone, the bell stands in the middle of the header | Minor | Verified |
 | BUG-011 | Day 2 | Placeholder text is too pale to read easily | Minor | Verified |
+| BUG-012 | Day 2 | On Windows, a locked picture causes an error although the new picture is saved | Major | Verified |
 
 ## Details
 
@@ -99,3 +100,12 @@ Real defects that we found while building and testing El Dorado. The test report
 - **Expected:** A contrast of at least 4.5:1 (WCAG 2.1, level AA).
 - **Actual:** The text "Any condition" has a contrast of 4.14:1.
 - **Fix:** A darker colour in `styles/element.css`. The contrast is 5.5:1 now.
+
+### BUG-012 On Windows, a locked picture causes an error although the new picture is saved
+
+- **Found:** `npm test` on the Windows computer of Abdelouahed: 116 passed, 2 failed. On Linux all 118 tests passed.
+- **Steps:** Upload a profile picture. Open the saved file in another program, so that Windows locks it. Upload a new picture.
+- **Expected:** The new picture is shown, and the old file is deleted now or later.
+- **Actual:** The new picture is saved, but the user gets an error: `EBUSY: resource busy or locked`. Windows does not delete a file that is open. In our tests, the picture library Sharp kept the file open.
+- **Fix:** `utils/removeFile.js` tries three times. If the file is still locked, the user gets no error, and the job "unused pictures" deletes the file later. The test now gives Sharp the content instead of the file name, so the file is closed.
+- **Test:** `profile.test.js`, "cleans up files that nobody uses, but keeps the others". It imitates a locked file.
