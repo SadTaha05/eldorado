@@ -33,8 +33,12 @@ export const env = {
     password: process.env.DB_PASSWORD ?? '',
     // Tests use their own database, so they never touch the normal data.
     name: isTest ? `${databaseName}_test` : databaseName,
-    // MySQL 8.4 sends a public key at login. Without TLS this is only safe on the own computer.
-    allowPublicKeyRetrieval: ['127.0.0.1', 'localhost'].includes(databaseHost),
+    // MySQL 8.4 sends a public key at login. Without TLS this is only safe on the own computer
+    // or in the private network of Docker.
+    allowPublicKeyRetrieval:
+      ['127.0.0.1', 'localhost'].includes(databaseHost) || process.env.DB_PRIVATE_NETWORK === 'true',
+    // A database in the cloud needs an encrypted connection. Some services have their own certificate.
+    ssl: process.env.DB_TLS === 'true' ? { ca: process.env.DB_CA || undefined } : undefined,
   },
   jwtSecret: required('JWT_SECRET'),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '2h',

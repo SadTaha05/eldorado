@@ -1,0 +1,38 @@
+# Starts the complete project with one command: docker compose up --build
+# Then open http://localhost:3000
+# The two secrets come from the file .env next to this file, see docs/deployment.md
+services:
+  database:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?Please set DB_PASSWORD in the file .env}
+      MYSQL_DATABASE: eldorado
+    volumes:
+      - database:/var/lib/mysql
+    healthcheck:
+      test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 -uroot -p"$$MYSQL_ROOT_PASSWORD" --silent']
+      interval: 5s
+      retries: 30
+
+  website:
+    build: .
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      DB_HOST: database
+      DB_PRIVATE_NETWORK: 'true'
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: eldorado
+      JWT_SECRET: ${JWT_SECRET:?Please set JWT_SECRET in the file .env}
+      FRONTEND_URL: http://localhost:3000
+    ports:
+      - '3000:3000'
+    volumes:
+      - pictures:/app/backend/uploads
+    restart: unless-stopped
+
+volumes:
+  database:
+  pictures:

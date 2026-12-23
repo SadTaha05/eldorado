@@ -30,13 +30,14 @@ async function useRealPhotos(connection) {
 }
 
 export async function setupDatabase({ quiet = false, withHistory = false, onlyIfEmpty = false } = {}) {
-  const { host, port, user, password, name, allowPublicKeyRetrieval } = env.database
+  const { host, port, user, password, name, allowPublicKeyRetrieval, ssl } = env.database
   const connection = await mysql.createConnection({
     host,
     port,
     user,
     password,
     allowPublicKeyRetrieval,
+    ssl,
     charset: 'utf8mb4',
     timezone: 'Z',
     multipleStatements: true, // each SQL file has many commands
