@@ -18,6 +18,17 @@ export function englishText(label, min, max) {
     .refine(isEnglishAlphabet, 'Please write in English.')
 }
 
+// For fields that may stay empty. An empty text is stored as NULL.
+export function optionalEnglishText(label, max) {
+  return z
+    .string()
+    .trim()
+    .max(max, `${label} can have at most ${max} characters.`)
+    .refine(isEnglishAlphabet, 'Please write in English.')
+    .transform((text) => text || null)
+    .nullish()
+}
+
 export const idParam = z.object({
   id: z.coerce.number({ error: 'The ID must be a number.' }).int().positive('The ID must be a positive number.'),
 })
