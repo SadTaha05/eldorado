@@ -11,6 +11,7 @@ import { setSessionEndHandler } from '@/api/http'
 import { useSessionStore } from '@/stores/session'
 import { usePageTransitions } from '@/utils/pageTransition'
 import { loadAhead } from './loadAhead'
+import { useNewVersion } from './newVersion'
 
 const files = import.meta.glob('../modules/*/routes.js', { eager: true })
 const moduleRoutes = Object.values(files).flatMap((file) => file.default)
@@ -49,6 +50,7 @@ router.beforeEach(async (to) => {
 })
 
 usePageTransitions(router)
+useNewVersion(router)
 
 router.afterEach((to) => {
   document.title = to.meta.title ? `${to.meta.title} | El Dorado` : 'El Dorado'
