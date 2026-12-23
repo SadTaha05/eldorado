@@ -191,12 +191,13 @@ function search() {
 .goal {
   position: absolute;
   display: flex;
+  flex-direction: column; /* the words stand below the X, so the trail does not run through them */
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.2rem;
   color: var(--paper);
   font-weight: 700;
   text-decoration: none;
-  transform: translate(-22px, -50%);
+  transform: translate(-50%, -22px); /* the middle of the X lies on the point */
   transition: opacity var(--calm);
 }
 

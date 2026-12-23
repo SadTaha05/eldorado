@@ -63,6 +63,23 @@ Every service that builds a `Dockerfile` and offers MySQL 8 works, for example R
 
 Uploaded pictures are saved in `/app/backend/uploads`. Connect a permanent disk ("volume") to this folder. Without it, the pictures disappear at the next update.
 
+### The public website on Railway
+
+El Dorado runs at https://eldorado-nuist.up.railway.app. The Railway project `el-dorado` has two services:
+
+| Service | Source | Settings |
+| --- | --- | --- |
+| `MySQL` | image `mysql:8.4`, with a permanent disk of 500 MB | start command with little memory: `--performance_schema=0 --innodb-buffer-pool-size=64M --disable-log-bin` |
+| `eldorado` | this repository, branch `main`, `Dockerfile` | the table above, health check `/api/health` |
+
+Every merge into `main` builds and starts the new version by itself. If the health check fails, the old version stays online.
+
+The free plan has three limits:
+
+- **Sleep:** without visitors, both services stop after 5 to 10 minutes. The next visitor wakes them up and waits some seconds. `connectWithPatience.js` waits for the database, so nobody sees an error.
+- **Pictures:** the plan has only one disk, and the database needs it. Uploaded pictures disappear at the next update. The demo pictures are part of the image and stay.
+- **Distance:** the server is in the USA, so every request from China needs 0.2 to 0.5 seconds. The website loads the next pages ahead (`loadAhead.js`) and shows known answers at once (`knownAnswers.js`).
+
 ## Check after every deployment
 
 1. `/api/health` answers with `"status":"up"`.

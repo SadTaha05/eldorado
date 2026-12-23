@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { http, tokenStorage } from '@/api/http'
+import { forgetAnswers } from '@/api/knownAnswers'
 
 export const useSessionStore = defineStore('session', () => {
   const user = ref(null)
@@ -14,11 +15,13 @@ export const useSessionStore = defineStore('session', () => {
 
   function start({ token, user: account }) {
     tokenStorage.set(token)
+    forgetAnswers()
     user.value = account
   }
 
   function clear() {
     tokenStorage.clear()
+    forgetAnswers()
     user.value = null
   }
 
