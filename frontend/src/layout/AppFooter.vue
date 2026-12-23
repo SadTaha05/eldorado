@@ -14,7 +14,7 @@ const showsInvitation = computed(() => ['home', 'browse', 'item', 'how-it-works'
 </script>
 
 <template>
-  <MapSurface class="footer" :lantern="[72, 24]">
+  <MapSurface class="footer" :lantern="showsInvitation ? [72, 24] : [48, 30]">
     <footer class="footer__inner">
       <section v-if="showsInvitation" class="invitation">
         <h2>What sleeps on your shelf?</h2>

@@ -105,7 +105,7 @@ async function run(name) {
 
       <OrderTrail :status="order.status" />
 
-      <section v-if="nextStep" class="next">
+      <section v-if="nextStep" class="next" :class="{ 'next--mine': order.steps.length }">
         <h2>What happens next</h2>
         <p>{{ nextStep }}</p>
         <div v-if="order.steps.length" class="next__buttons">
@@ -210,6 +210,11 @@ async function run(name) {
 .next {
   padding: 1.5rem 1.75rem;
   background: var(--mist);
+}
+
+/* It is your turn */
+.next--mine {
+  background: var(--sun);
 }
 
 .next__buttons {
