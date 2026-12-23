@@ -11,11 +11,12 @@ export const tokenStorage = {
 }
 
 export class ApiFailure extends Error {
-  constructor({ status, code, message, fields }) {
+  constructor({ status, code, message, data }) {
     super(message)
     this.status = status
     this.code = code
-    this.fields = fields ?? {}
+    this.data = data ?? null // extra information, for example the ID of an existing order
+    this.fields = data?.fields ?? {} // errors next to form fields
   }
 }
 
@@ -52,6 +53,6 @@ http.interceptors.response.use(
         ? 'The server does not answer. Check your connection and try again.'
         : 'Something went wrong. Please try again.')
 
-    return Promise.reject(new ApiFailure({ status, code: body?.code, message, fields: body?.data?.fields }))
+    return Promise.reject(new ApiFailure({ status, code: body?.code, message, data: body?.data }))
   },
 )
