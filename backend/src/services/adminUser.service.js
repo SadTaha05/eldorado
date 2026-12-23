@@ -3,6 +3,8 @@ import { Op } from 'sequelize'
 import { db, sequelize } from '../models/index.js'
 import { ApiError } from '../utils/ApiError.js'
 import { likePattern } from '../utils/likePattern.js'
+import { notify } from './notify.service.js'
+import { cancelOrdersOfUser } from './order.service.js'
 
 // Which status can follow which one, and how the decision is recorded.
 const STATUS_CHANGES = {
@@ -36,6 +38,12 @@ export async function listUsers({ keyword, status, page, pageSize }) {
   const pendingCount = await db.User.count({ where: { status: 'PENDING' } })
 
   return { items: rows.map((user) => user.toPrivateJson()), total: count, page, pageSize, pendingCount }
+}
+
+// The message that the user finds after the next login
+const ACCOUNT_MESSAGES = {
+  APPROVE_USER: () => 'Welcome to El Dorado! Your account is approved. You can buy and sell now.',
+  REJECT_USER: (reason) => `Your account was not approved: ${reason}`,
 }
 
 async function findUser(id, options = {}) {
@@ -89,11 +97,18 @@ export async function updateUser(admin, id, { name, role, status, reason }) {
     }
 
     await user.save({ transaction })
+    if (user.status === 'BLOCKED' && actions.includes('BLOCK_USER')) {
+      await cancelOrdersOfUser(user.id, { changedBy: admin.id, transaction })
+    }
     for (const action of actions) {
       await db.AdminAction.create(
         { adminId: admin.id, action, targetUserId: user.id, reason: reason ?? DEFAULT_REASONS[action] },
         { transaction },
       )
+      const message = ACCOUNT_MESSAGES[action]
+      if (message) {
+        await notify({ userId: user.id, type: 'ACCOUNT', content: message(reason), linkPath: '/account' }, transaction)
+      }
     }
     return user.toPrivateJson()
   })

@@ -1,0 +1,111 @@
+<script setup>
+// The bell in the header with the number of unread notifications
+import { ref } from 'vue'
+import { Bell } from '@element-plus/icons-vue'
+import { useOpenNotification } from './useOpenNotification'
+import { useNotificationsStore } from '@/stores/notifications'
+import { formatRelative } from '@/utils/format'
+
+const store = useNotificationsStore()
+const openNotification = useOpenNotification()
+const isOpen = ref(false)
+
+async function open(notification) {
+  isOpen.value = false
+  await openNotification(notification)
+}
+</script>
+
+<template>
+  <el-popover v-model:visible="isOpen" trigger="click" placement="bottom-end" width="min(360px, 92vw)">
+    <template #reference>
+      <button type="button" class="bell" :aria-label="`Notifications, ${store.unreadCount} unread`">
+        <el-icon :size="24"><Bell /></el-icon>
+        <span v-if="store.unreadCount" class="bell__count">{{ store.unreadCount > 99 ? '99+' : store.unreadCount }}</span>
+      </button>
+    </template>
+
+    <p v-if="store.newest.length === 0" class="muted">No notifications yet.</p>
+    <ul v-else class="list">
+      <li v-for="notification in store.newest" :key="notification.id">
+        <button type="button" class="entry" :class="{ 'entry--unread': !notification.isRead }" @click="open(notification)">
+          {{ notification.content }}
+          <span class="muted">{{ formatRelative(notification.createdAt) }}</span>
+        </button>
+      </li>
+    </ul>
+    <div class="footer">
+      <RouterLink to="/notifications" @click="isOpen = false">See all</RouterLink>
+      <el-button v-if="store.unreadCount" link type="primary" @click="store.markAllAsRead">Mark all as read</el-button>
+    </div>
+  </el-popover>
+</template>
+
+<style scoped>
+.bell {
+  position: relative;
+  display: grid;
+  padding: 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--paper);
+  cursor: pointer;
+}
+
+.bell__count {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--gold);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  display: grid;
+  width: 100%;
+  gap: 0.15rem;
+  padding: 0.75rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: var(--ink);
+  font-size: 0.95rem;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.entry:hover {
+  background: var(--mist);
+}
+
+.entry--unread {
+  box-shadow: inset 4px 0 0 var(--gold);
+  font-weight: 600;
+}
+
+.entry .muted {
+  font-size: var(--text-small);
+  font-weight: 400;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 0.75rem;
+}
+</style>
