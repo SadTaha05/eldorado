@@ -69,7 +69,7 @@ The demo items start with drawings. To show a real photo:
 2. Give it the same name as the drawing in `backend/uploads/demo`, for example `desk-lamp.jpg` for `desk-lamp.svg`. JPG and PNG work.
 3. Put it into `backend/uploads/demo` and run `npm run db:setup` in the folder `backend`.
 
-Users upload the photos of their own items in the form "Sell an item" (Day 2).
+Users upload the photos of their own items in the form "Sell an item". The server checks each photo, makes it smaller, and removes the GPS position.
 
 ## Demo accounts
 
@@ -93,7 +93,8 @@ These accounts are only for the demo. All people and student IDs are invented.
 - [x] Public profile with rating, own picture, closing the own account
 - [x] Report an item or a user; an admin checks it, acts, and answers
 - [x] Admin: correct or remove items, records of all decisions
-- [ ] Publish and edit items with pictures, favourites
+- [x] Publish items with up to six photos, edit, hide and delete them
+- [x] Favourites, with a message when a saved item becomes cheaper
 - [ ] Orders with status history, disputes
 - [ ] Reviews, notifications
 - [ ] Live chat, dashboard with charts
