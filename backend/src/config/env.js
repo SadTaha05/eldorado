@@ -39,6 +39,8 @@ export const env = {
       ['127.0.0.1', 'localhost'].includes(databaseHost) || process.env.DB_PRIVATE_NETWORK === 'true',
     // A database in the cloud needs an encrypted connection. Some services have their own certificate.
     ssl: process.env.DB_TLS === 'true' ? { ca: process.env.DB_CA || undefined } : undefined,
+    // How long the server waits for a database that starts or wakes up. On the own computer it tells the error at once.
+    patienceSeconds: Number(process.env.DB_WAIT_SECONDS ?? (isProduction ? 45 : 0)),
   },
   jwtSecret: required('JWT_SECRET'),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '2h',
