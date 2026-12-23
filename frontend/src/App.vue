@@ -5,9 +5,11 @@ import AppHeader from '@/layout/AppHeader.vue'
 import AppFooter from '@/layout/AppFooter.vue'
 import AccountBanner from '@/layout/AccountBanner.vue'
 import AdminLayout from '@/layout/AdminLayout.vue'
+
 const route = useRoute()
 const isAdminPage = computed(() => route.meta.requires === 'admin')
 </script>
+
 <template>
   <a class="skip-link" href="#content">Skip to the content</a>
   <AppHeader />

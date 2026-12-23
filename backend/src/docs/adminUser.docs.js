@@ -1,6 +1,8 @@
 import { describe } from './helpers.js'
+
 const name = 'Admin: users'
 export const tag = { name, description: 'Approve, reject, block and edit users' }
+
 export const paths = {
   '/admin/users': {
     get: describe({

@@ -6,13 +6,16 @@ export const CONDITION_LABELS = {
   FAIR: 'Fair',
   POOR: 'Poor',
 }
+
 export function formatPrice(price) {
   if (Number(price) === 0) return 'Free'
   return `¥${Number(price).toLocaleString('en-US', { maximumFractionDigits: 2 })}`
 }
+
 export function formatDate(value) {
   return new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 }
+
 export function formatDateTime(value) {
   return new Date(value).toLocaleString('en-GB', {
     day: 'numeric',
@@ -22,6 +25,7 @@ export function formatDateTime(value) {
     minute: '2-digit',
   })
 }
+
 const UNITS = [
   ['year', 365 * 24 * 3600],
   ['month', 30 * 24 * 3600],
@@ -31,6 +35,7 @@ const UNITS = [
   ['minute', 60],
 ]
 const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
+
 // "3 hours ago", "yesterday", "in 6 days"
 export function formatRelative(value) {
   const seconds = (new Date(value).getTime() - Date.now()) / 1000
@@ -39,6 +44,7 @@ export function formatRelative(value) {
   }
   return 'just now'
 }
+
 // Text and colour of each item status
 export const ITEM_STATUS = {
   ON_SALE: { label: 'On sale', type: 'success' },

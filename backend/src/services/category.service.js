@@ -2,6 +2,7 @@
 import { QueryTypes } from 'sequelize'
 import { db, sequelize } from '../models/index.js'
 import { ApiError } from '../utils/ApiError.js'
+
 // Visitors see active categories only. Admins also see the hidden ones.
 export async function listCategories({ includeInactive = false } = {}) {
   return sequelize.query(
@@ -16,11 +17,13 @@ export async function listCategories({ includeInactive = false } = {}) {
     { replacements: { includeInactive }, type: QueryTypes.SELECT },
   ).then((rows) => rows.map((row) => ({ ...row, isActive: Boolean(row.isActive) })))
 }
+
 async function findCategory(id) {
   const category = await db.Category.findByPk(id)
   if (!category) throw ApiError.notFound('This category does not exist.', 40403)
   return category
 }
+
 async function assertNameIsFree(name, ownId = null) {
   const existing = await db.Category.findOne({ where: { name } })
   if (existing && existing.id !== ownId) {
@@ -28,15 +31,18 @@ async function assertNameIsFree(name, ownId = null) {
     throw ApiError.conflict(message, 40920, { fields: { name: message } })
   }
 }
+
 export async function createCategory(data) {
   await assertNameIsFree(data.name)
   return db.Category.create(data)
 }
+
 export async function updateCategory(id, data) {
   const category = await findCategory(id)
   await assertNameIsFree(data.name, id)
   return category.update(data)
 }
+
 export async function deleteCategory(id) {
   const category = await findCategory(id)
   const [{ total }] = await sequelize.query(

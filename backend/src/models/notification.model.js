@@ -1,5 +1,6 @@
 // Table notifications: short messages from the system to one user.
 import { DataTypes } from 'sequelize'
+
 export function defineModel(sequelize) {
   return sequelize.define(
     'Notification',

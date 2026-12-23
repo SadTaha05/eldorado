@@ -7,6 +7,7 @@ import UserDetails from './UserDetails.vue'
 import { http } from '@/api/http'
 import { countryName } from '@/utils/countries'
 import { formatDate } from '@/utils/format'
+
 const STATUSES = [
   { value: 'PENDING', label: 'Waiting for approval' },
   { value: 'ACTIVE', label: 'Approved' },
@@ -16,11 +17,13 @@ const STATUSES = [
 ]
 const statusLabel = (value) => STATUSES.find((status) => status.value === value)?.label ?? 'Closed'
 const TAG_TYPES = { PENDING: 'warning', ACTIVE: 'success', REJECTED: 'danger', BLOCKED: 'danger', CLOSED: 'info' }
+
 const filter = reactive({ status: 'PENDING', keyword: '', page: 1 })
 const result = ref({ items: [], total: 0, pageSize: 10, pendingCount: 0 })
 const isLoading = ref(true)
 const error = ref('')
 const selectedId = ref(null)
+
 async function load() {
   error.value = ''
   isLoading.value = true
@@ -34,13 +37,16 @@ async function load() {
     isLoading.value = false
   }
 }
+
 function search() {
   if (filter.page === 1) load()
   else filter.page = 1 // the watcher below loads the list
 }
+
 watch(() => filter.status, search)
 watch(() => filter.page, load)
 onMounted(load)
+
 async function changeStatus(user, body, successText) {
   try {
     await http.put(`/admin/users/${user.id}`, body)
@@ -51,8 +57,10 @@ async function changeStatus(user, body, successText) {
     ElMessage.error(failure.message)
   }
 }
+
 const approve = (user) => changeStatus(user, { status: 'ACTIVE' }, `${user.name} is approved.`)
 const unblock = (user) => changeStatus(user, { status: 'ACTIVE' }, `${user.name} can use El Dorado again.`)
+
 async function askReason(user, { title, text, button, status, successText }) {
   const answer = await ElMessageBox.prompt(text, title, {
     confirmButtonText: button,
@@ -62,6 +70,7 @@ async function askReason(user, { title, text, button, status, successText }) {
   }).catch(() => null) // the admin pressed "Cancel"
   if (answer) await changeStatus(user, { status, reason: answer.value.trim() }, successText)
 }
+
 const reject = (user) =>
   askReason(user, {
     title: `Reject ${user.name}?`,
@@ -70,6 +79,7 @@ const reject = (user) =>
     status: 'REJECTED',
     successText: `${user.name} is rejected.`,
   })
+
 const block = (user) =>
   askReason(user, {
     title: `Block ${user.name}?`,
@@ -79,11 +89,13 @@ const block = (user) =>
     successText: `${user.name} is blocked.`,
   })
 </script>
+
 <template>
   <header class="top">
     <h1>Users</h1>
     <p class="muted">{{ result.pendingCount }} waiting for approval</p>
   </header>
+
   <div class="filters">
     <el-radio-group v-model="filter.status" aria-label="Status">
       <el-radio-button v-for="status in STATUSES" :key="status.value" :value="status.value">{{ status.label }}</el-radio-button>
@@ -93,6 +105,7 @@ const block = (user) =>
       <el-button native-type="submit">Search</el-button>
     </form>
   </div>
+
   <StateBlock
     :loading="isLoading"
     :error="error"
@@ -134,6 +147,7 @@ const block = (user) =>
         </template>
       </el-table-column>
     </el-table>
+
     <el-pagination
       v-if="result.total > result.pageSize"
       v-model:current-page="filter.page"
@@ -143,8 +157,10 @@ const block = (user) =>
       :total="result.total"
     />
   </StateBlock>
+
   <UserDetails :user-id="selectedId" @close="selectedId = null" />
 </template>
+
 <style scoped>
 .top {
   display: flex;
@@ -152,6 +168,7 @@ const block = (user) =>
   align-items: baseline;
   gap: 0.5rem 1.25rem;
 }
+
 .filters {
   display: flex;
   flex-wrap: wrap;
@@ -159,10 +176,12 @@ const block = (user) =>
   gap: 1rem;
   margin: 1.5rem 0;
 }
+
 .filters__search {
   display: flex;
   gap: 0.5rem;
 }
+
 .pages {
   margin-top: 1.5rem;
 }

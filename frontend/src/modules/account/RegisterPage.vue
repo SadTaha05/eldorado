@@ -5,6 +5,7 @@ import AuthFrame from './AuthFrame.vue'
 import IdentityFields from './IdentityFields.vue'
 import { useForm } from '@/utils/useForm'
 import { useSessionStore } from '@/stores/session'
+
 const router = useRouter()
 const session = useSessionStore()
 const { values, errors, generalError, isSending, submit } = useForm({
@@ -15,6 +16,7 @@ const { values, errors, generalError, isSending, submit } = useForm({
   homeCountry: '',
   isInternationalStudent: false,
 })
+
 async function register() {
   if (await submit(session.register)) {
     ElMessage.success('Account created.')
@@ -22,9 +24,11 @@ async function register() {
   }
 }
 </script>
+
 <template>
   <AuthFrame title="Create account">
     <el-alert v-if="generalError" :title="generalError" type="error" show-icon :closable="false" />
+
     <el-form label-position="top" size="large" :disabled="isSending" @submit.prevent="register">
       <el-form-item label="Display name" :error="errors.name" for="name">
         <el-input id="name" v-model="values.name" autocomplete="name" maxlength="50" placeholder="Other students see this name" />
@@ -51,7 +55,9 @@ async function register() {
       </el-form-item>
       <el-button class="button-gold" native-type="submit" :loading="isSending">Create account</el-button>
     </el-form>
+
     <p>Already have an account? <RouterLink to="/login">Log in</RouterLink></p>
+
     <template #side>
       <h2>Only international students trade here</h2>
       <ol class="steps">
@@ -63,11 +69,13 @@ async function register() {
     </template>
   </AuthFrame>
 </template>
+
 <style scoped>
 .confirm {
   height: auto;
   white-space: normal;
 }
+
 .steps {
   display: grid;
   gap: 0.75rem;
@@ -75,11 +83,13 @@ async function register() {
   margin: 1.25rem 0 1.5rem;
   padding-left: 1.4rem;
 }
+
 .steps li::marker {
   color: var(--gold);
   font-family: var(--font-display);
   font-weight: 800;
 }
+
 .privacy {
   max-width: 42ch;
   color: #c4d8d9;

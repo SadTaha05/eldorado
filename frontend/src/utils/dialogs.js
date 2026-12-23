@@ -1,5 +1,6 @@
 // The two questions that the website asks again and again.
 import { ElMessageBox } from 'element-plus'
+
 // "Are you sure?" Returns true or false.
 export function confirmAction({ title, text, button, keep = 'Cancel' }) {
   return ElMessageBox.confirm(text, title, {
@@ -11,6 +12,7 @@ export function confirmAction({ title, text, button, keep = 'Cancel' }) {
     () => false,
   )
 }
+
 // Asks for a reason. Returns the text, or null when the user pressed "Cancel".
 export function askReason({ title, text, button, min = 5, max = 150, isDanger = true }) {
   return ElMessageBox.prompt(text, title, {

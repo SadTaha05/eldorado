@@ -6,6 +6,7 @@ import { ElMessage } from 'element-plus'
 import { REPORT_REASONS } from './reportTexts'
 import { http } from '@/api/http'
 import { useForm } from '@/utils/useForm'
+
 const props = defineProps({
   target: { type: Object, default: null },
   report: { type: Object, default: null },
@@ -13,11 +14,14 @@ const props = defineProps({
 })
 const emit = defineEmits(['saved'])
 const isOpen = defineModel({ type: Boolean, required: true })
+
 const isEditing = computed(() => props.report !== null)
 const { values, errors, generalError, isSending, submit, reset } = useForm({ reasonType: '', description: '' })
+
 watch(isOpen, (open) => {
   if (open) reset(props.report && { reasonType: props.report.reasonType, description: props.report.description })
 })
+
 async function save() {
   const isSaved = await submit((form) =>
     isEditing.value ? http.put(`/reports/${props.report.id}`, form) : http.post('/reports', { ...props.target, ...form }),
@@ -28,6 +32,7 @@ async function save() {
   emit('saved')
 }
 </script>
+
 <template>
   <el-dialog v-model="isOpen" :title="`${isEditing ? 'Edit report about' : 'Report'} ${name}`" append-to-body>
     <el-form label-position="top" :disabled="isSending" @submit.prevent="save">
@@ -58,15 +63,18 @@ async function save() {
     </el-form>
   </el-dialog>
 </template>
+
 <style scoped>
 .reasons {
   display: grid;
   justify-items: start;
 }
+
 .hint {
   margin-bottom: 1.25rem;
   font-size: var(--text-small);
 }
+
 .buttons {
   display: flex;
   justify-content: flex-end;

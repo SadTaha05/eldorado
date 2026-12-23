@@ -2,12 +2,14 @@
 import { z } from 'zod'
 import { englishText } from '../utils/textRules.js'
 import { COUNTRY_CODES } from '../utils/countries.js'
+
 const email = z
   .string({ error: 'Email is required.' })
   .trim()
   .toLowerCase()
   .max(100, 'Email can have at most 100 characters.')
   .pipe(z.email('Please enter a valid email address.'))
+
 const newPassword = z
   .string({ error: 'Password is required.' })
   .min(8, 'Password needs at least 8 characters.')
@@ -15,6 +17,7 @@ const newPassword = z
   .regex(/^[\x21-\x7E]+$/, 'Use letters, digits and common symbols, without spaces.')
   .regex(/[A-Za-z]/, 'Password needs at least one letter.')
   .regex(/\d/, 'Password needs at least one digit.')
+
 export const registerSchema = z.object({
   email,
   password: newPassword,
@@ -30,14 +33,17 @@ export const registerSchema = z.object({
     error: 'Only international students can join. Please confirm that you are one.',
   }),
 })
+
 export const loginSchema = z.object({
   email,
   password: z.string({ error: 'Password is required.' }).min(1, 'Password is required.').max(200),
 })
+
 export const changePasswordSchema = z.object({
   currentPassword: z.string({ error: 'Current password is required.' }).min(1, 'Current password is required.').max(200),
   newPassword,
 })
+
 export const resubmitSchema = z.object({
   studentId: registerSchema.shape.studentId,
   homeCountry: registerSchema.shape.homeCountry,

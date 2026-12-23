@@ -9,8 +9,10 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { setSessionEndHandler } from '@/api/http'
 import { useSessionStore } from '@/stores/session'
+
 const files = import.meta.glob('../modules/*/routes.js', { eager: true })
 const moduleRoutes = Object.values(files).flatMap((file) => file.default)
+
 export const router = createRouter({
   history: createWebHistory(),
   routes: [
@@ -29,9 +31,11 @@ export const router = createRouter({
     return to.path === from.path ? false : { top: 0 }
   },
 })
+
 router.beforeEach(async (to) => {
   const session = useSessionStore()
   await session.restore()
+
   const { requires } = to.meta
   if (requires === 'guest' && session.isLoggedIn) return { path: '/' }
   if (['login', 'approved', 'admin'].includes(requires) && !session.isLoggedIn) {
@@ -41,9 +45,11 @@ router.beforeEach(async (to) => {
   if (requires === 'approved' && !session.canTrade) return { name: 'account' }
   return true
 })
+
 router.afterEach((to) => {
   document.title = to.meta.title ? `${to.meta.title} | El Dorado` : 'El Dorado'
 })
+
 setSessionEndHandler(() => {
   const session = useSessionStore()
   session.clear()

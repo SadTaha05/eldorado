@@ -11,6 +11,7 @@
 //   'order'            parts of the order page;        gets the props order and reload
 const files = import.meta.glob('../modules/*/slots.js', { eager: true })
 const entries = Object.values(files).flatMap((file) => file.default)
+
 export function componentsForSlot(name) {
   return entries
     .filter((entry) => entry.slot === name)

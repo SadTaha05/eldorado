@@ -4,11 +4,14 @@ import { ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { http } from '@/api/http'
 import { useForm } from '@/utils/useForm'
+
 const props = defineProps({ item: { type: Object, default: null } })
 const emit = defineEmits(['close', 'saved'])
+
 const categories = ref([])
 const EMPTY = { title: '', description: '', usageInfo: '', categoryId: null, reason: '' }
 const { values, errors, generalError, isSending, submit, reset } = useForm(EMPTY)
+
 watch(
   () => props.item,
   async (item) => {
@@ -18,12 +21,14 @@ watch(
     if (categories.value.length === 0) categories.value = await http.get('/categories').catch(() => [])
   },
 )
+
 async function save() {
   if (!(await submit((form) => http.put(`/admin/items/${props.item.id}`, form)))) return
   ElMessage.success('Item corrected. The seller gets a message.')
   emit('saved')
 }
 </script>
+
 <template>
   <el-dialog :model-value="item !== null" title="Correct this item" @close="$emit('close')">
     <el-form label-position="top" :disabled="isSending" @submit.prevent="save">
@@ -52,6 +57,7 @@ async function save() {
     </el-form>
   </el-dialog>
 </template>
+
 <style scoped>
 .buttons {
   display: flex;

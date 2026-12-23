@@ -7,6 +7,7 @@ export const REPORT_REASONS = {
   NOT_ENGLISH: 'Text is not in English',
   OTHER: 'Something else',
 }
+
 export const REPORT_STATUS = {
   OPEN: { label: 'Open', type: 'warning' },
   IN_REVIEW: { label: 'In review', type: 'primary' },

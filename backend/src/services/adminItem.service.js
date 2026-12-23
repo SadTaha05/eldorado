@@ -5,7 +5,9 @@ import { ApiError } from '../utils/ApiError.js'
 import { announce } from '../utils/events.js'
 import { likePattern } from '../utils/likePattern.js'
 import { notify } from './notify.service.js'
+
 const FINISHED = ['SOLD', 'REMOVED', 'DELETED']
+
 // How many open reports does each of these items have?
 async function countOpenReports(itemIds) {
   if (itemIds.length === 0) return new Map()
@@ -16,10 +18,12 @@ async function countOpenReports(itemIds) {
   )
   return new Map(rows.map((row) => [row.itemId, Number(row.total)]))
 }
+
 export async function listAllItems({ keyword, status, page, pageSize }) {
   const where = {}
   if (status) where.status = status
   if (keyword) where.title = { [Op.like]: likePattern(keyword) }
+
   const { rows, count } = await db.Item.findAndCountAll({
     where,
     include: [
@@ -34,6 +38,7 @@ export async function listAllItems({ keyword, status, page, pageSize }) {
     subQuery: false,
   })
   const openReports = await countOpenReports(rows.map((item) => item.id))
+
   const items = rows.map((item) => ({
     id: item.id,
     title: item.title,
@@ -49,6 +54,7 @@ export async function listAllItems({ keyword, status, page, pageSize }) {
   }))
   return { items, total: count, page, pageSize }
 }
+
 async function checkCategory(categoryId, transaction) {
   const category = await db.Category.findByPk(categoryId, { transaction })
   if (!category) {
@@ -56,6 +62,7 @@ async function checkCategory(categoryId, transaction) {
     throw ApiError.badRequest(message, { fields: { categoryId: message } })
   }
 }
+
 // The change, the record, the orders of the item and the message to the seller
 // are saved together. If one part fails, nothing is saved.
 export async function moderateItem(admin, id, { reason, status, ...changes }) {
@@ -66,9 +73,11 @@ export async function moderateItem(admin, id, { reason, status, ...changes }) {
       throw ApiError.conflict(`An item with the status ${item.status} cannot change any more.`, 40940)
     }
     if (changes.categoryId) await checkCategory(changes.categoryId, transaction)
+
     const oldTitle = item.title
     await item.update({ ...changes, ...(status && { status }) }, { transaction })
     if (status) await announce('item.gone', { itemId: id, reason, changedBy: admin.id, transaction })
+
     await db.AdminAction.create(
       { adminId: admin.id, action: status ? 'REMOVE_ITEM' : 'EDIT_ITEM', targetItemId: id, reason },
       { transaction },
@@ -85,6 +94,7 @@ export async function moderateItem(admin, id, { reason, status, ...changes }) {
     return { id: item.id, title: item.title, status: item.status }
   })
 }
+
 export async function listActions({ action, page, pageSize }) {
   const { rows, count } = await db.AdminAction.findAndCountAll({
     where: action ? { action } : {},

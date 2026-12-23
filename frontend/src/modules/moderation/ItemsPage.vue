@@ -8,22 +8,28 @@ import StateBlock from '@/components/StateBlock.vue'
 import { usePagedList } from '@/utils/usePagedList'
 import { isPhone } from '@/utils/screen'
 import { ITEM_STATUS, formatDate, formatPrice } from '@/utils/format'
+
 const { filter, page, result, isLoading, error, load, search } = usePagedList('/admin/items', { keyword: '', status: '' })
 const edited = ref(null)
+
 const canChange = (item) => ['ON_SALE', 'RESERVED', 'OFF_SHELF'].includes(item.status)
+
 async function remove(item) {
   if (await removeItem(item)) await load()
 }
+
 function afterSave() {
   edited.value = null
   load()
 }
 </script>
+
 <template>
   <header class="top">
     <h1>Items</h1>
     <p class="muted">{{ result.total }} in this list</p>
   </header>
+
   <div class="filters">
     <form class="filters__search" @submit.prevent="search">
       <el-input v-model="filter.keyword" placeholder="Title of the item" aria-label="Title of the item" clearable @clear="search" />
@@ -34,6 +40,7 @@ function afterSave() {
       <el-option v-for="(status, value) in ITEM_STATUS" :key="value" :label="status.label" :value="value" />
     </el-select>
   </div>
+
   <StateBlock
     :loading="isLoading"
     :error="error"
@@ -81,8 +88,10 @@ function afterSave() {
     </el-table>
     <ListPages v-model:page="page" :total="result.total" :page-size="result.pageSize" />
   </StateBlock>
+
   <ItemTextDialog :item="edited" @close="edited = null" @saved="afterSave" />
 </template>
+
 <style scoped src="./moderation.css"></style>
 <style scoped>
 .item {
@@ -91,23 +100,27 @@ function afterSave() {
   gap: 0.75rem;
   line-height: 1.35;
 }
+
 .item img {
   flex: none;
   width: 48px;
   height: 48px;
   object-fit: cover;
 }
+
 .reported {
   display: block;
   margin-top: 0.25rem;
   color: var(--clay);
   font-size: var(--text-small);
 }
+
 .decision {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
 }
+
 .decision .el-button {
   margin: 0;
 }

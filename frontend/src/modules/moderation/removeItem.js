@@ -2,6 +2,7 @@
 import { ElMessage } from 'element-plus'
 import { http } from '@/api/http'
 import { askReason } from '@/utils/dialogs'
+
 // Returns true when the item was removed.
 export async function removeItem({ id, title }) {
   const reason = await askReason({
@@ -10,6 +11,7 @@ export async function removeItem({ id, title }) {
     button: 'Remove item',
   })
   if (!reason) return false
+
   try {
     await http.put(`/admin/items/${id}`, { status: 'REMOVED', reason })
     ElMessage.success('Item removed. The seller gets a message.')

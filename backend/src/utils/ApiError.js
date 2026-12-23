@@ -8,21 +8,27 @@ export class ApiError extends Error {
     this.code = code
     this.data = data
   }
+
   static badRequest(message, data = null, code = 40001) {
     return new ApiError(400, code, message, data)
   }
+
   static unauthorized(message = 'Please log in to continue.', code = 40101) {
     return new ApiError(401, code, message)
   }
+
   static forbidden(message = 'You are not allowed to do this.', code = 40301) {
     return new ApiError(403, code, message)
   }
+
   static notFound(message = 'This page or object does not exist.', code = 40401) {
     return new ApiError(404, code, message)
   }
+
   static conflict(message, code = 40901, data = null) {
     return new ApiError(409, code, message, data)
   }
+
   static tooMany(message, code = 42901) {
     return new ApiError(429, code, message)
   }

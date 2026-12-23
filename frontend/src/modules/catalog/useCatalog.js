@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { http } from '@/api/http'
 import { useForm } from '@/utils/useForm'
+
 export function useCatalog({ listPath, adminPath, emptyForm, label }) {
   const entries = ref([])
   const isLoading = ref(true)
@@ -10,6 +11,7 @@ export function useCatalog({ listPath, adminPath, emptyForm, label }) {
   const isDialogOpen = ref(false)
   const editedId = ref(null) // null means: a new entry
   const form = useForm(emptyForm)
+
   async function load() {
     loadError.value = ''
     isLoading.value = true
@@ -21,11 +23,13 @@ export function useCatalog({ listPath, adminPath, emptyForm, label }) {
       isLoading.value = false
     }
   }
+
   function openCreate() {
     editedId.value = null
     form.reset()
     isDialogOpen.value = true
   }
+
   function openEdit(entry) {
     editedId.value = entry.id
     // Copy only the fields of the form, not the counters of the list
@@ -33,6 +37,7 @@ export function useCatalog({ listPath, adminPath, emptyForm, label }) {
     form.reset(values)
     isDialogOpen.value = true
   }
+
   async function save() {
     const isSaved = await form.submit((values) =>
       editedId.value === null
@@ -44,6 +49,7 @@ export function useCatalog({ listPath, adminPath, emptyForm, label }) {
     ElMessage.success(`${label} saved.`)
     await load()
   }
+
   async function remove(entry) {
     const isConfirmed = await ElMessageBox.confirm(`"${entry.name}" will be deleted for good.`, `Delete this ${label.toLowerCase()}?`, {
       confirmButtonText: 'Delete',
@@ -52,6 +58,7 @@ export function useCatalog({ listPath, adminPath, emptyForm, label }) {
       type: 'warning',
     }).then(() => true, () => false)
     if (!isConfirmed) return
+
     try {
       await http.delete(`${adminPath}/${entry.id}`)
       ElMessage.success(`${label} deleted.`)
@@ -60,6 +67,8 @@ export function useCatalog({ listPath, adminPath, emptyForm, label }) {
       ElMessage.error(failure.message)
     }
   }
+
   onMounted(load)
+
   return { entries, isLoading, loadError, isDialogOpen, editedId, form, load, openCreate, openEdit, save, remove }
 }

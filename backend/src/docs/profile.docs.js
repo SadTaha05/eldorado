@@ -1,6 +1,8 @@
 import { describe } from './helpers.js'
+
 const name = 'Profiles'
 export const tag = { name, description: 'Public profile, own name, picture, closing the account' }
+
 export const paths = {
   '/users/{id}': {
     get: describe({

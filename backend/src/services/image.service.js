@@ -12,10 +12,13 @@ import { env } from '../config/env.js'
 import { ApiError } from '../utils/ApiError.js'
 import { removeFile } from '../utils/removeFile.js'
 import { wrongPictureType } from '../middleware/upload.js'
+
 const ALLOWED_FORMATS = ['jpeg', 'png']
 const MAX_PIXELS = 64_000_000 // protects the memory against "decompression bombs"
 const QUALITY = 82
+
 const fullPath = (filePath) => path.join(env.uploadFolder, filePath)
+
 async function checkContent(file) {
   const info = await sharp(file.buffer, { limitInputPixels: false })
     .metadata()
@@ -25,13 +28,16 @@ async function checkContent(file) {
     throw new ApiError(413, 41303, `"${file.originalname}" has too many pixels. Please use a smaller picture.`)
   }
 }
+
 // Stores one picture and returns its path inside the upload folder, for example items/3f0c.webp
 // fit 'inside' keeps the whole picture, fit 'cover' cuts it to the exact size.
 export async function savePicture(file, { folder, width, height, fit = 'inside' }) {
   await checkContent(file)
+
   const targetFolder = `${env.uploadPrefix}${folder}`
   const filePath = `${targetFolder}/${randomUUID()}.webp` // the name from the user is never used
   await fs.mkdir(fullPath(targetFolder), { recursive: true })
+
   try {
     await sharp(file.buffer, { limitInputPixels: MAX_PIXELS })
       .autoOrient() // phones store the rotation as a note, so turn the picture first
@@ -44,6 +50,7 @@ export async function savePicture(file, { folder, width, height, fit = 'inside' 
   }
   return filePath
 }
+
 // All pictures or none: if one is wrong, the others are deleted again.
 export async function savePictures(files, options) {
   const saved = []
@@ -55,6 +62,7 @@ export async function savePictures(files, options) {
     throw error
   }
 }
+
 // The demo pictures belong to the project, so they always stay.
 export async function deletePictures(filePaths) {
   const own = filePaths.filter((filePath) => filePath && !filePath.startsWith('demo/'))

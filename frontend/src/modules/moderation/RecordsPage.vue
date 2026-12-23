@@ -4,6 +4,7 @@ import ListPages from '@/components/ListPages.vue'
 import StateBlock from '@/components/StateBlock.vue'
 import { usePagedList } from '@/utils/usePagedList'
 import { formatDateTime } from '@/utils/format'
+
 const ACTION_LABELS = {
   APPROVE_USER: 'Approved a user',
   REJECT_USER: 'Rejected a user',
@@ -13,20 +14,24 @@ const ACTION_LABELS = {
   EDIT_ITEM: 'Corrected an item',
   REMOVE_ITEM: 'Removed an item',
 }
+
 const { filter, page, result, isLoading, error, load, search } = usePagedList('/admin/actions', { action: '' })
 const linkTo = ({ type, id }) => ({ name: type === 'ITEM' ? 'item' : 'profile', params: { id } })
 </script>
+
 <template>
   <header class="top">
     <h1>Records</h1>
     <p class="muted">Every decision of an admin. Nobody can change this list.</p>
   </header>
+
   <div class="filters">
     <el-select v-model="filter.action" :empty-values="[null]" :value-on-clear="null" aria-label="Kind of decision" @change="search">
       <el-option label="Every decision" value="" />
       <el-option v-for="(label, value) in ACTION_LABELS" :key="value" :label="label" :value="value" />
     </el-select>
   </div>
+
   <StateBlock
     :loading="isLoading"
     :error="error"
@@ -55,4 +60,5 @@ const linkTo = ({ type, id }) => ({ name: type === 'ITEM' ? 'item' : 'profile', 
     <ListPages v-model:page="page" :total="result.total" :page-size="result.pageSize" />
   </StateBlock>
 </template>
+
 <style scoped src="./moderation.css"></style>

@@ -1,5 +1,6 @@
 // Table items: everything that students offer for sale.
 import { DataTypes } from 'sequelize'
+
 export function defineModel(sequelize) {
   return sequelize.define(
     'Item',
@@ -32,6 +33,7 @@ export function defineModel(sequelize) {
     },
   )
 }
+
 export function linkModel(db) {
   db.Item.belongsTo(db.User, { as: 'seller', foreignKey: 'sellerId' })
   db.Item.belongsTo(db.Category, { as: 'category', foreignKey: 'categoryId' })

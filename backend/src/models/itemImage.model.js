@@ -1,4 +1,5 @@
 import { DataTypes } from 'sequelize'
+
 export function defineModel(sequelize) {
   return sequelize.define(
     'ItemImage',

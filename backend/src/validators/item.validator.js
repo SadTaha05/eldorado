@@ -1,9 +1,13 @@
 // Rules for the search filters in the page address.
 import { z } from 'zod'
+
 export const ITEM_CONDITIONS = ['NEW', 'LIKE_NEW', 'GOOD', 'FAIR', 'POOR']
+
 const price = (label) =>
   z.coerce.number({ error: `${label} must be a number.` }).min(0, `${label} cannot be negative.`).max(99999.99)
+
 const id = z.coerce.number().int().positive()
+
 export const searchItemsSchema = z
   .object({
     keyword: z.string().trim().max(80, 'The search text is too long.').optional(),

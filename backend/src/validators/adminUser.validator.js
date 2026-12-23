@@ -1,13 +1,16 @@
 // Rules for the user administration.
 import { z } from 'zod'
 import { englishText } from '../utils/textRules.js'
+
 export const USER_STATUSES = ['PENDING', 'ACTIVE', 'REJECTED', 'BLOCKED', 'CLOSED']
+
 export const listUsersSchema = z.object({
   keyword: z.string().trim().max(100).optional(),
   status: z.enum(USER_STATUSES).optional(),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(10),
 })
+
 export const updateUserSchema = z
   .object({
     name: englishText('Display name', 2, 50).optional(),

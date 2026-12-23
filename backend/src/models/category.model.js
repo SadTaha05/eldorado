@@ -1,5 +1,6 @@
 // Table categories: the groups that items belong to.
 import { DataTypes } from 'sequelize'
+
 export function defineModel(sequelize) {
   return sequelize.define(
     'Category',
