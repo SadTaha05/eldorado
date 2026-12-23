@@ -2,36 +2,23 @@
 // The bell in the header with the number of unread notifications.
 // When a new one arrives, the bell rings and a short message shows the text.
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
 import { Bell } from '@element-plus/icons-vue'
-import LiveMessage from './LiveMessage.vue'
 import { useOpenNotification } from './useOpenNotification'
 import { useLiveStore } from '@/stores/live'
+import { useLiveNoteStore } from '@/stores/liveNote'
 import { useNotificationsStore } from '@/stores/notifications'
 import { formatRelative } from '@/utils/format'
 
 const store = useNotificationsStore()
 const openNotification = useOpenNotification()
-const router = useRouter()
+const liveNote = useLiveNoteStore()
 const isOpen = ref(false)
-
-const SECONDS_ON_SCREEN = 7
-const arrived = ref(null)
 const rings = ref(0) // a new number starts the animation again
-let timer
 
 useLiveStore().on('notification', (notification) => {
   rings.value += 1
-  arrived.value = notification
-  clearTimeout(timer)
-  timer = setTimeout(() => (arrived.value = null), SECONDS_ON_SCREEN * 1000)
+  liveNote.show(notification)
 })
-
-async function openArrived() {
-  const { linkPath } = arrived.value
-  arrived.value = null
-  if (linkPath) await router.push(linkPath)
-}
 
 async function open(notification) {
   isOpen.value = false
@@ -62,8 +49,6 @@ async function open(notification) {
       <el-button v-if="store.unreadCount" link type="primary" @click="store.markAllAsRead">Mark all as read</el-button>
     </div>
   </el-popover>
-
-  <LiveMessage :notification="arrived" @open="openArrived" @close="arrived = null" />
 </template>
 
 <style scoped>

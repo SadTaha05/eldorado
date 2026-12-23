@@ -5,6 +5,7 @@ import AppHeader from '@/layout/AppHeader.vue'
 import AppFooter from '@/layout/AppFooter.vue'
 import AccountBanner from '@/layout/AccountBanner.vue'
 import AdminLayout from '@/layout/AdminLayout.vue'
+import LiveNote from '@/layout/LiveNote.vue'
 
 const route = useRoute()
 const isAdminPage = computed(() => route.meta.requires === 'admin')
@@ -21,4 +22,5 @@ const isAdminPage = computed(() => route.meta.requires === 'admin')
     <RouterView v-else />
   </main>
   <AppFooter />
+  <LiveNote />
 </template>

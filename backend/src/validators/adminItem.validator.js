@@ -12,6 +12,8 @@ export const ADMIN_ACTIONS = [
   'EDIT_USER',
   'EDIT_ITEM',
   'REMOVE_ITEM',
+  'HIDE_REVIEW',
+  'SHOW_REVIEW',
 ]
 
 const paging = {

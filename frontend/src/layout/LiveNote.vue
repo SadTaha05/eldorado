@@ -1,30 +1,36 @@
 <script setup>
-// A note that slides in from the side when something happens at this moment
+// A note that slides in from the side when something happens at this moment. See stores/liveNote.js
+import { useRouter } from 'vue-router'
 import { Close } from '@element-plus/icons-vue'
+import { useLiveNoteStore } from '@/stores/liveNote'
 
-defineProps({ notification: { type: Object, default: null } })
-defineEmits(['open', 'close'])
+const router = useRouter()
+const store = useLiveNoteStore()
+
+async function open() {
+  const { linkPath } = store.note
+  store.hide()
+  if (linkPath) await router.push(linkPath)
+}
 </script>
 
 <template>
-  <Teleport to="body">
-    <div aria-live="polite">
-      <Transition name="slide">
-        <div v-if="notification" class="note">
-          <button type="button" class="note__text" @click="$emit('open')">
-            <svg viewBox="0 0 48 48" width="36" height="36" aria-hidden="true">
-              <circle cx="24" cy="24" r="22" fill="var(--gold)" />
-              <path d="M8 27h7v-6h5v-6h8v6h5v6h7M12 34h24" fill="none" stroke="var(--lake)" stroke-width="4" />
-            </svg>
-            <span>{{ notification.content }}</span>
-          </button>
-          <button type="button" class="note__close" aria-label="Close" @click="$emit('close')">
-            <el-icon :size="18"><Close /></el-icon>
-          </button>
-        </div>
-      </Transition>
-    </div>
-  </Teleport>
+  <div aria-live="polite">
+    <Transition name="slide">
+      <div v-if="store.note" class="note">
+        <button type="button" class="note__text" @click="open">
+          <svg viewBox="0 0 48 48" width="36" height="36" aria-hidden="true">
+            <circle cx="24" cy="24" r="22" fill="var(--gold)" />
+            <path d="M8 27h7v-6h5v-6h8v6h5v6h7M12 34h24" fill="none" stroke="var(--lake)" stroke-width="4" />
+          </svg>
+          <span>{{ store.note.content }}</span>
+        </button>
+        <button type="button" class="note__close" aria-label="Close" @click="store.hide">
+          <el-icon :size="18"><Close /></el-icon>
+        </button>
+      </div>
+    </Transition>
+  </div>
 </template>
 
 <style scoped>

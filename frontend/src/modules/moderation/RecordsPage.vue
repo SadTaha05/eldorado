@@ -13,6 +13,8 @@ const ACTION_LABELS = {
   EDIT_USER: 'Changed a user',
   EDIT_ITEM: 'Corrected an item',
   REMOVE_ITEM: 'Removed an item',
+  HIDE_REVIEW: 'Hid a review',
+  SHOW_REVIEW: 'Showed a review again',
 }
 
 const { filter, page, result, isLoading, error, load, search } = usePagedList('/admin/actions', { action: '' })
