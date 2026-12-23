@@ -1,12 +1,12 @@
 <script setup>
 // The page address holds all filters, for example /items?categoryId=2&sort=price_asc
 // So a result can be shared, and the Back button works.
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import FilterPanel from './components/FilterPanel.vue'
 import ItemGrid from './components/ItemGrid.vue'
 import StateBlock from '@/components/StateBlock.vue'
-import { http } from '@/api/http'
+import { fetchAndRemember, recall } from '@/api/knownAnswers'
 
 const SORT_OPTIONS = [
   { value: 'newest', label: 'Newest first' },
@@ -37,25 +37,29 @@ let lastRequest = 0
 
 async function load() {
   const thisRequest = ++lastRequest
-  isLoading.value = true
+  const known = recall('/items', route.query)
+  if (known) result.value = known
+  isLoading.value = !known
   error.value = ''
   priceError.value = ''
   try {
-    const answer = await http.get('/items', { params: route.query })
+    const answer = await fetchAndRemember('/items', route.query)
     if (thisRequest !== lastRequest) return // a newer search is already running
     result.value = answer
   } catch (failure) {
     if (thisRequest !== lastRequest) return
     priceError.value = failure.fields?.minPrice ?? failure.fields?.maxPrice ?? ''
-    if (!priceError.value) error.value = failure.message
+    if (!priceError.value && isLoading.value) error.value = failure.message
   } finally {
     if (thisRequest === lastRequest) isLoading.value = false
   }
 }
 
 async function loadChoices() {
+  categories.value = recall('/categories') ?? []
+  meetupPoints.value = recall('/meetup-points') ?? []
   try {
-    ;[categories.value, meetupPoints.value] = await Promise.all([http.get('/categories'), http.get('/meetup-points')])
+    ;[categories.value, meetupPoints.value] = await Promise.all([fetchAndRemember('/categories'), fetchAndRemember('/meetup-points')])
   } catch {
     // The items still work without these two lists
   }
@@ -76,10 +80,8 @@ function changePage(page) {
 }
 
 watch(() => route.query, () => route.name === 'browse' && load())
-onMounted(() => {
-  load()
-  loadChoices()
-})
+load()
+loadChoices()
 </script>
 
 <template>

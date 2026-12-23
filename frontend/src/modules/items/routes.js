@@ -1,8 +1,12 @@
+// The home page is the first page for most visitors, so it comes together with the app.
+// All other pages load when somebody needs them.
+import HomePage from './HomePage.vue'
+
 export default [
   {
     path: '/',
     name: 'home',
-    component: () => import('./HomePage.vue'),
+    component: HomePage,
     meta: { title: '' },
   },
   {

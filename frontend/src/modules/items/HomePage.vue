@@ -1,10 +1,10 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, ref } from 'vue'
 import FoldedMap from './components/FoldedMap.vue'
 import HeroMap from './components/HeroMap.vue'
 import ItemGrid from './components/ItemGrid.vue'
 import StateBlock from '@/components/StateBlock.vue'
-import { http } from '@/api/http'
+import { fetchAndRemember, recall } from '@/api/knownAnswers'
 
 const newest = ref([])
 const leaving = ref([])
@@ -15,27 +15,31 @@ const error = ref('')
 const HERO_ITEMS = 4
 const newItems = computed(() => newest.value.slice(HERO_ITEMS))
 
+const REQUESTS = [['/items', { pageSize: 12 }], ['/items', { leavingSoon: true, pageSize: 3 }], ['/categories']]
+
+function show([newestResult, leavingResult, categoryList]) {
+  newest.value = newestResult.items
+  leaving.value = leavingResult.items
+  categories.value = categoryList
+  isLoading.value = false
+}
+
 async function load() {
   error.value = ''
   isLoading.value = true
+  // Somebody who comes back sees the page at once
+  const known = REQUESTS.map((request) => recall(...request))
+  if (known.every(Boolean)) show(known)
   try {
     // Three requests at the same time are faster than one after the other
-    const [newestResult, leavingResult, categoryList] = await Promise.all([
-      http.get('/items', { params: { pageSize: 12 } }),
-      http.get('/items', { params: { leavingSoon: true, pageSize: 3 } }),
-      http.get('/categories'),
-    ])
-    newest.value = newestResult.items
-    leaving.value = leavingResult.items
-    categories.value = categoryList
+    show(await Promise.all(REQUESTS.map((request) => fetchAndRemember(...request))))
   } catch (failure) {
-    error.value = failure.message
-  } finally {
+    if (isLoading.value) error.value = failure.message
     isLoading.value = false
   }
 }
 
-onMounted(load)
+load()
 </script>
 
 <template>

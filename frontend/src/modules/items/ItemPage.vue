@@ -7,7 +7,7 @@ import SellerBox from './components/SellerBox.vue'
 import ModuleSlot from '@/components/ModuleSlot.vue'
 import PriceTag from '@/components/PriceTag.vue'
 import StateBlock from '@/components/StateBlock.vue'
-import { http } from '@/api/http'
+import { fetchAndRemember, recall } from '@/api/knownAnswers'
 import { CONDITION_LABELS, formatDate, formatRelative } from '@/utils/format'
 import { openedItem } from '@/utils/openedItem'
 
@@ -18,6 +18,7 @@ const STATUS_NOTES = {
 }
 
 const route = useRoute()
+const itemId = ref(null)
 const item = ref(null)
 const isLoading = ref(true)
 const error = ref('')
@@ -26,27 +27,39 @@ const error = ref('')
 const preview = computed(() => (openedItem.value?.id === Number(route.params.id) ? openedItem.value : null))
 
 async function load() {
-  const { id } = route.params
-  if (!id) return
-  isLoading.value = true
+  const id = itemId.value
+  isLoading.value = !item.value
   error.value = ''
   try {
-    item.value = await http.get(`/items/${id}`)
-    document.title = `${item.value.title} | El Dorado`
+    const answer = await fetchAndRemember(`/items/${id}`)
+    if (id !== route.params.id) return // the visitor is already somewhere else
+    item.value = answer
+    document.title = `${answer.title} | El Dorado`
   } catch (failure) {
+    if (id !== route.params.id) return
     error.value = failure.message
-  } finally {
-    isLoading.value = false
   }
+  isLoading.value = false
 }
 
 // The page stays open when the visitor clicks a similar item, so we watch the ID.
-watch(() => route.params.id, load, { immediate: true })
+// An item that the visitor has seen before appears at once, then the fresh data replaces it.
+watch(
+  () => route.params.id,
+  (id) => {
+    if (!id) return // the visitor leaves this page
+    itemId.value = id
+    item.value = recall(`/items/${id}`)
+    load()
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
   <div class="page">
-    <StateBlock :loading="isLoading" :error="error" @retry="load">
+    <!-- The key builds everything new for another item, so no part keeps data of the last one -->
+    <StateBlock :key="itemId" :loading="isLoading" :error="error" @retry="load">
       <template v-if="preview" #loading>
         <p class="path"><span>All items</span><span>/</span></p>
         <div class="item">

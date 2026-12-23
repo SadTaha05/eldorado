@@ -32,7 +32,6 @@ export default defineConfig({
         // Packages change less often than our code, so browsers can keep these files longer
         codeSplitting: {
           groups: [
-            { name: 'element-plus', test: /node_modules[\\/](element-plus|@element-plus)/ },
             { name: 'vue', test: /node_modules[\\/](vue|@vue|vue-router|pinia)[\\/]/ },
           ],
         },
