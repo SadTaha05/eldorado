@@ -2,6 +2,7 @@
 import { Op, QueryTypes } from 'sequelize'
 import { db, sequelize } from '../models/index.js'
 import { ApiError } from '../utils/ApiError.js'
+import { campusDate } from '../utils/campusDate.js'
 import { likePattern } from '../utils/likePattern.js'
 
 const SORT_ORDERS = {
@@ -13,12 +14,6 @@ const SORT_ORDERS = {
 
 const LEAVING_SOON_DAYS = 14
 const VISIBLE_TO_EVERYONE = ['ON_SALE', 'RESERVED', 'SOLD']
-
-// Date as text, for example 2026-12-31. The campus is in China (UTC+8).
-function campusDate(daysFromToday = 0) {
-  const time = Date.now() + 8 * 3600 * 1000 + daysFromToday * 24 * 3600 * 1000
-  return new Date(time).toISOString().slice(0, 10)
-}
 
 // Builds the WHERE part. Only filters that the visitor uses are added.
 export function buildSearchFilter(query) {
@@ -47,14 +42,14 @@ export function buildSearchFilter(query) {
 }
 
 // The data that every item card needs, loaded together with the items
-const cardIncludes = () => [
+export const cardIncludes = () => [
   { model: db.User, as: 'seller', attributes: ['id', 'name'], where: { status: 'ACTIVE' } },
   { model: db.Category, as: 'category', attributes: ['id', 'name'] },
   { model: db.MeetupPoint, as: 'meetupPoint', attributes: ['id', 'name'] },
   { model: db.ItemImage, as: 'images', attributes: ['filePath'], where: { sortOrder: 0 }, required: false },
 ]
 
-function toCard(item) {
+export function toCard(item) {
   return {
     id: item.id,
     title: item.title,

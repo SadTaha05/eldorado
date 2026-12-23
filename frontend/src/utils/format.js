@@ -44,3 +44,13 @@ export function formatRelative(value) {
   }
   return 'just now'
 }
+
+// Text and colour of each item status
+export const ITEM_STATUS = {
+  ON_SALE: { label: 'On sale', type: 'success' },
+  RESERVED: { label: 'Reserved', type: 'warning' },
+  SOLD: { label: 'Sold', type: 'primary' },
+  OFF_SHELF: { label: 'Not on sale', type: 'info' },
+  REMOVED: { label: 'Removed by an admin', type: 'danger' },
+  DELETED: { label: 'Deleted by the seller', type: 'danger' },
+}

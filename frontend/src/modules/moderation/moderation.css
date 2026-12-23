@@ -1,0 +1,33 @@
+/* Used by the three pages of this module */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1.25rem;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+}
+
+.filters .el-select {
+  width: 220px;
+}
+
+.filters__search {
+  display: flex;
+  flex: 1;
+  gap: 0.5rem;
+  max-width: 360px;
+}
+
+@media (max-width: 520px) {
+  .filters .el-select,
+  .filters__search {
+    flex: none;
+    width: 100%;
+  }
+}

@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Search, ArrowDown, Close } from '@element-plus/icons-vue'
 import AppLogo from './AppLogo.vue'
+import ModuleSlot from '@/components/ModuleSlot.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
 import { useSessionStore } from '@/stores/session'
 
@@ -15,12 +16,17 @@ const session = useSessionStore()
 const keyword = ref('')
 const isMenuOpen = ref(false)
 
-const links = computed(() =>
-  router
+// Collects the links that the modules define in their routes, but only those the user may open
+function collectLinks(place) {
+  return router
     .getRoutes()
-    .filter(({ meta }) => meta.nav && meta.requires !== 'admin' && (meta.requires !== 'approved' || session.canTrade))
-    .sort((a, b) => a.meta.nav.order - b.meta.nav.order),
-)
+    .filter(({ meta }) => meta[place] && meta.requires !== 'admin' && (meta.requires !== 'approved' || session.canTrade))
+    .sort((a, b) => a.meta[place].order - b.meta[place].order)
+    .map(({ path, meta }) => ({ path, ...meta[place] }))
+}
+
+const links = computed(() => collectLinks('nav'))
+const menuLinks = computed(() => collectLinks('menu'))
 
 watch(
   () => route.fullPath,
@@ -49,7 +55,7 @@ async function handleCommand(command) {
     <div class="header__inner">
       <RouterLink to="/" class="header__logo" aria-label="El Dorado, home page"><AppLogo /></RouterLink>
 
-      <form class="header__search" role="search" @submit.prevent="search">
+      <form class="header__search" role="search" aria-label="Search in the header" @submit.prevent="search">
         <el-input v-model="keyword" placeholder="Search for books, bikes, lamps" aria-label="Search items" maxlength="80">
           <template #suffix>
             <button class="header__search-button" type="submit" aria-label="Search">
@@ -73,8 +79,8 @@ async function handleCommand(command) {
       </button>
 
       <nav class="header__nav" :class="{ 'header__nav--open': isMenuOpen }" aria-label="Main menu">
-        <RouterLink v-for="link in links" :key="link.path" :to="link.path" class="header__link">
-          {{ link.meta.nav.label }}
+        <RouterLink v-for="link in links" :key="link.path" :to="link.path" :class="link.isMain ? 'header__main' : 'header__link'">
+          {{ link.label }}
         </RouterLink>
 
         <template v-if="session.isLoggedIn">
@@ -87,7 +93,7 @@ async function handleCommand(command) {
             </button>
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item command="/account">My account</el-dropdown-item>
+                <el-dropdown-item v-for="link in menuLinks" :key="link.path" :command="link.path">{{ link.label }}</el-dropdown-item>
                 <el-dropdown-item command="logout" divided>Log out</el-dropdown-item>
               </el-dropdown-menu>
             </template>
@@ -95,9 +101,12 @@ async function handleCommand(command) {
         </template>
         <template v-else>
           <RouterLink to="/login" class="header__link">Log in</RouterLink>
-          <RouterLink to="/register" class="header__join">Create account</RouterLink>
+          <RouterLink to="/register" class="header__main">Create account</RouterLink>
         </template>
       </nav>
+
+      <!-- Other modules add small tools here, see utils/slots.js -->
+      <div v-if="session.isLoggedIn" class="header__tools"><ModuleSlot name="header" /></div>
     </div>
   </header>
 </template>
@@ -167,7 +176,7 @@ async function handleCommand(command) {
   text-underline-offset: 0.45em;
 }
 
-.header__join {
+.header__main {
   padding: 0.5rem 1rem;
   border-radius: 6px;
   background: var(--gold);
@@ -176,7 +185,7 @@ async function handleCommand(command) {
   text-decoration: none;
 }
 
-.header__join:hover {
+.header__main:hover {
   background: #ffcb2e;
 }
 
@@ -187,6 +196,12 @@ async function handleCommand(command) {
   padding: 0.25rem;
   color: var(--paper);
   font-weight: 600;
+}
+
+.header__tools {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 .header__toggle {
@@ -201,8 +216,20 @@ async function handleCommand(command) {
     gap: 0.75rem;
   }
 
+  /* On a phone the tools stay visible, next to the menu button */
+  .header__tools {
+    order: 1;
+    margin-left: auto;
+  }
+
   .header__toggle {
     display: grid;
+    order: 2;
+    margin-left: 0;
+  }
+
+  .header__inner:not(:has(.header__tools)) .header__toggle {
+    margin-left: auto;
   }
 
   .header__search {

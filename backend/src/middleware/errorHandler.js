@@ -16,6 +16,10 @@ function toApiError(error) {
   if (error instanceof OptimisticLockError) {
     return ApiError.conflict('Someone else changed this a moment ago. Reload the page and try again.', 40903)
   }
+  // Two transactions waited for each other. MySQL stopped one of them.
+  if (error.original?.code === 'ER_LOCK_DEADLOCK') {
+    return ApiError.conflict('Two changes happened at the same moment. Please try again.', 40904)
+  }
   if (error.type === 'entity.parse.failed') return ApiError.badRequest('The request is not valid JSON.', null, 40002)
   if (error.type === 'entity.too.large') return new ApiError(413, 41301, 'The request is too large.')
   return null

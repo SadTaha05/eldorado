@@ -2,6 +2,7 @@
 import { app } from './app.js'
 import { env } from './config/env.js'
 import { sequelize } from './config/database.js'
+import { startJobs } from './jobs/index.js'
 
 try {
   await sequelize.authenticate()
@@ -15,3 +16,5 @@ app.listen(env.port, () => {
   console.log(`El Dorado API:  http://localhost:${env.port}/api/health`)
   console.log(`Swagger page:   http://localhost:${env.port}/api/docs`)
 })
+
+await startJobs()

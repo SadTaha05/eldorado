@@ -1,7 +1,9 @@
 <script setup>
 import { computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
+import CloseAccount from './CloseAccount.vue'
 import IdentityFields from './IdentityFields.vue'
+import ProfileForm from './ProfileForm.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
 import { useForm } from '@/utils/useForm'
 import { useSessionStore } from '@/stores/session'
@@ -83,61 +85,67 @@ async function changePassword() {
     </section>
 
     <div class="account__columns">
-      <section>
-        <h2>Private data</h2>
-        <p class="muted">Only you and the admins can see this.</p>
-        <dl class="data">
-          <dt>Email</dt>
-          <dd>{{ user.email }}</dd>
-          <template v-if="user.studentId">
-            <dt>Student ID</dt>
-            <dd>{{ user.studentId }}</dd>
-            <dt>Home country</dt>
-            <dd>{{ countryName(user.homeCountry) }}</dd>
-          </template>
-        </dl>
-      </section>
+      <ProfileForm v-if="!session.isAdmin" />
 
-      <section>
-        <h2>Change password</h2>
-        <el-form label-position="top" :disabled="password.isSending.value" @submit.prevent="changePassword">
-          <el-alert
-            v-if="password.generalError.value"
-            :title="password.generalError.value"
-            type="error"
-            show-icon
-            :closable="false"
-          />
-          <el-form-item label="Current password" :error="password.errors.value.currentPassword" for="currentPassword">
-            <el-input
-              id="currentPassword"
-              v-model="password.values.currentPassword"
-              type="password"
-              show-password
-              autocomplete="current-password"
+      <div class="account__column">
+        <section>
+          <h2>Private data</h2>
+          <p class="muted">Only you and the admins can see this.</p>
+          <dl class="data">
+            <dt>Email</dt>
+            <dd>{{ user.email }}</dd>
+            <template v-if="user.studentId">
+              <dt>Student ID</dt>
+              <dd>{{ user.studentId }}</dd>
+              <dt>Home country</dt>
+              <dd>{{ countryName(user.homeCountry) }}</dd>
+            </template>
+          </dl>
+        </section>
+
+        <section>
+          <h2>Change password</h2>
+          <el-form label-position="top" :disabled="password.isSending.value" @submit.prevent="changePassword">
+            <el-alert
+              v-if="password.generalError.value"
+              :title="password.generalError.value"
+              type="error"
+              show-icon
+              :closable="false"
             />
-          </el-form-item>
-          <el-form-item label="New password" :error="password.errors.value.newPassword" for="newPassword">
-            <el-input
-              id="newPassword"
-              v-model="password.values.newPassword"
-              type="password"
-              show-password
-              autocomplete="new-password"
-              maxlength="64"
-            />
-          </el-form-item>
-          <el-button
-            type="primary"
-            native-type="submit"
-            :loading="password.isSending.value"
-            :disabled="!password.values.currentPassword || !password.values.newPassword"
-          >
-            Change password
-          </el-button>
-        </el-form>
-      </section>
+            <el-form-item label="Current password" :error="password.errors.value.currentPassword" for="currentPassword">
+              <el-input
+                id="currentPassword"
+                v-model="password.values.currentPassword"
+                type="password"
+                show-password
+                autocomplete="current-password"
+              />
+            </el-form-item>
+            <el-form-item label="New password" :error="password.errors.value.newPassword" for="newPassword">
+              <el-input
+                id="newPassword"
+                v-model="password.values.newPassword"
+                type="password"
+                show-password
+                autocomplete="new-password"
+                maxlength="64"
+              />
+            </el-form-item>
+            <el-button
+              type="primary"
+              native-type="submit"
+              :loading="password.isSending.value"
+              :disabled="!password.values.currentPassword || !password.values.newPassword"
+            >
+              Change password
+            </el-button>
+          </el-form>
+        </section>
+      </div>
     </div>
+
+    <CloseAccount v-if="!session.isAdmin" />
   </div>
 </template>
 
@@ -185,6 +193,12 @@ async function changePassword() {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
   gap: 3rem;
+}
+
+.account__column {
+  display: grid;
+  align-content: start;
+  gap: 2.5rem;
 }
 
 .account__columns h2 {
