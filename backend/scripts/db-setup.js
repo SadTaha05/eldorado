@@ -1,6 +1,7 @@
 // Creates the database, all tables and the demo data.
 // Run it with: npm run db:setup
 // Careful: it deletes all data that is in the database and starts from the beginning.
+// With --if-empty it only works on a database without users, so a hosting service can call it at every start.
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -28,14 +29,22 @@ async function useRealPhotos(connection) {
   return count
 }
 
-export async function setupDatabase({ quiet = false } = {}) {
-  const { host, port, user, password, name, allowPublicKeyRetrieval } = env.database
+async function hasData(connection) {
+  const [tables] = await connection.query("SHOW TABLES LIKE 'users'")
+  if (tables.length === 0) return false
+  const [[{ count }]] = await connection.query('SELECT COUNT(*) AS count FROM users')
+  return count > 0
+}
+
+export async function setupDatabase({ quiet = false, withHistory = false, onlyIfEmpty = false } = {}) {
+  const { host, port, user, password, name, allowPublicKeyRetrieval, ssl } = env.database
   const connection = await mysql.createConnection({
     host,
     port,
     user,
     password,
     allowPublicKeyRetrieval,
+    ssl,
     charset: 'utf8mb4',
     timezone: 'Z',
     multipleStatements: true, // each SQL file has many commands
@@ -46,12 +55,23 @@ export async function setupDatabase({ quiet = false } = {}) {
     await connection.query(`CREATE DATABASE IF NOT EXISTS \`${name}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`)
     await connection.query(`USE \`${name}\``)
 
-    for (const file of ['schema.sql', 'data.sql']) {
+    if (onlyIfEmpty && (await hasData(connection))) {
+      if (!quiet) console.log(`The database "${name}" already has data. Nothing was changed.`)
+      return
+    }
+
+    const runFile = async (file) => {
       await connection.query(await fs.readFile(path.join(SQL_FOLDER, file), 'utf8'))
       if (!quiet) console.log(`Done: ${file}`)
     }
 
+    await runFile('schema.sql')
+    // All data or none: when something fails in the middle, the next start begins again
+    await connection.beginTransaction()
+    await runFile('data.sql')
+    if (withHistory) await runFile('demo-history.sql')
     const photoCount = await useRealPhotos(connection)
+    await connection.commit()
     if (!quiet && photoCount > 0) console.log(`Real photos used for ${photoCount} demo items.`)
 
     const [tables] = await connection.query('SHOW TABLES')
@@ -64,7 +84,7 @@ export async function setupDatabase({ quiet = false } = {}) {
 // This part runs only when the file is started directly, not when a test imports it.
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    await setupDatabase()
+    await setupDatabase({ withHistory: true, onlyIfEmpty: process.argv.includes('--if-empty') })
   } catch (error) {
     console.error(`The setup failed: ${error.message}`)
     if (error.code === 'ER_ACCESS_DENIED_ERROR') console.error('Check DB_USER and DB_PASSWORD in backend/.env.')

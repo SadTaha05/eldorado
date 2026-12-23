@@ -1,14 +1,24 @@
 <script setup>
-// The bell in the header with the number of unread notifications
+// The bell in the header with the number of unread notifications.
+// When a new one arrives, the bell rings and a short message shows the text.
 import { ref } from 'vue'
 import { Bell } from '@element-plus/icons-vue'
 import { useOpenNotification } from './useOpenNotification'
+import { useLiveStore } from '@/stores/live'
+import { useLiveNoteStore } from '@/stores/liveNote'
 import { useNotificationsStore } from '@/stores/notifications'
 import { formatRelative } from '@/utils/format'
 
 const store = useNotificationsStore()
 const openNotification = useOpenNotification()
+const liveNote = useLiveNoteStore()
 const isOpen = ref(false)
+const rings = ref(0) // a new number starts the animation again
+
+useLiveStore().on('notification', (notification) => {
+  rings.value += 1
+  liveNote.show(notification)
+})
 
 async function open(notification) {
   isOpen.value = false
@@ -20,7 +30,7 @@ async function open(notification) {
   <el-popover v-model:visible="isOpen" trigger="click" placement="bottom-end" width="min(360px, 92vw)">
     <template #reference>
       <button type="button" class="bell" :aria-label="`Notifications, ${store.unreadCount} unread`">
-        <el-icon :size="24"><Bell /></el-icon>
+        <el-icon :key="rings" :size="24" :class="{ bell__icon: rings }"><Bell /></el-icon>
         <span v-if="store.unreadCount" class="bell__count">{{ store.unreadCount > 99 ? '99+' : store.unreadCount }}</span>
       </button>
     </template>
@@ -65,6 +75,28 @@ async function open(notification) {
   font-weight: 700;
   line-height: 20px;
   text-align: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bell__icon {
+    animation: ring-bell 1s ease-in-out;
+    transform-origin: 50% 10%;
+  }
+
+  @keyframes ring-bell {
+    15% {
+      transform: rotate(22deg);
+    }
+    35% {
+      transform: rotate(-18deg);
+    }
+    55% {
+      transform: rotate(12deg);
+    }
+    75% {
+      transform: rotate(-7deg);
+    }
+  }
 }
 
 .list {

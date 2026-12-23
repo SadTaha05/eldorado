@@ -1,6 +1,8 @@
 <script setup>
 // Shows what happens while data is loading, when it failed, and when there is nothing.
 // Usage: <StateBlock :loading :error :empty empty-title="..." @retry="load"> content </StateBlock>
+import ChestDrawing from './ChestDrawing.vue'
+
 defineProps({
   loading: { type: Boolean, default: false },
   error: { type: String, default: '' },
@@ -24,10 +26,13 @@ defineEmits(['retry'])
     <el-button type="primary" @click="$emit('retry')">Try again</el-button>
   </div>
 
-  <div v-else-if="empty" class="state">
-    <h2 class="state__title">{{ emptyTitle }}</h2>
-    <p v-if="emptyText" class="muted">{{ emptyText }}</p>
-    <slot name="empty-action" />
+  <div v-else-if="empty" class="state state--empty">
+    <ChestDrawing />
+    <div>
+      <h2 class="state__title">{{ emptyTitle }}</h2>
+      <p v-if="emptyText" class="muted">{{ emptyText }}</p>
+      <slot name="empty-action" />
+    </div>
   </div>
 
   <slot v-else />
@@ -42,7 +47,26 @@ defineEmits(['retry'])
   background: var(--mist);
 }
 
+.state--empty {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1.5rem 2rem;
+}
+
+.state--empty > div {
+  display: grid;
+  justify-items: start;
+  gap: 0.6rem;
+}
+
 .state__title {
-  font-size: var(--text-large);
+  font-size: 1.5rem;
+}
+
+@media (max-width: 520px) {
+  .state--empty {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.75rem;
+  }
 }
 </style>

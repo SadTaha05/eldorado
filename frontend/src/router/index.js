@@ -9,6 +9,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { setSessionEndHandler } from '@/api/http'
 import { useSessionStore } from '@/stores/session'
+import { usePageTransitions } from '@/utils/pageTransition'
 
 const files = import.meta.glob('../modules/*/routes.js', { eager: true })
 const moduleRoutes = Object.values(files).flatMap((file) => file.default)
@@ -45,6 +46,8 @@ router.beforeEach(async (to) => {
   if (requires === 'approved' && !session.canTrade) return { name: 'account' }
   return true
 })
+
+usePageTransitions(router)
 
 router.afterEach((to) => {
   document.title = to.meta.title ? `${to.meta.title} | El Dorado` : 'El Dorado'

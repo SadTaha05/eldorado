@@ -118,6 +118,8 @@ async function handleCommand(command) {
   z-index: 50;
   background: var(--lake);
   color: var(--paper);
+  /* The header stays still while the page below it changes */
+  view-transition-name: header;
 }
 
 .header__inner {
@@ -163,30 +165,44 @@ async function handleCommand(command) {
 }
 
 .header__link {
+  position: relative;
+  padding: 0.35rem 0;
   color: inherit;
   font-weight: 600;
   text-decoration: none;
 }
 
-.header__link:hover,
-.header__link.router-link-active {
-  text-decoration: underline;
-  text-decoration-color: var(--gold);
-  text-decoration-thickness: 3px;
-  text-underline-offset: 0.45em;
+/* A gold line that grows from the left */
+.header__link::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--gold);
+  content: '';
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--calm) var(--settle);
+}
+
+.header__link:hover::after,
+.header__link.router-link-active::after {
+  transform: scaleX(1);
 }
 
 .header__main {
-  padding: 0.5rem 1rem;
-  border-radius: 6px;
+  padding: 0.55rem 1.1rem;
+  border-radius: 8px;
   background: var(--gold);
   color: var(--ink);
   font-weight: 700;
   text-decoration: none;
+  transition: background var(--quick);
 }
 
 .header__main:hover {
-  background: #ffcb2e;
+  background: var(--gold-light);
 }
 
 .header__user {
@@ -250,6 +266,14 @@ async function handleCommand(command) {
 
   .header__nav--open {
     display: flex;
+    animation: open-menu 260ms var(--settle);
+  }
+
+  @keyframes open-menu {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
   }
 }
 </style>

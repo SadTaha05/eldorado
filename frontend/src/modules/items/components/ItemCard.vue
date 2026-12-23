@@ -1,10 +1,12 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import PriceTag from '@/components/PriceTag.vue'
 import HeartButton from '@/modules/favorites/HeartButton.vue'
 import { CONDITION_LABELS, ITEM_STATUS, formatRelative } from '@/utils/format'
+import { flyingCard, openCard } from '@/utils/openedItem'
 
 const props = defineProps({ item: { type: Object, required: true } })
+const card = ref(null)
 
 const LEAVING_SOON_DAYS = 14
 const leavingText = computed(() => {
@@ -17,16 +19,24 @@ const leavingText = computed(() => {
 </script>
 
 <template>
-  <article class="card">
+  <article ref="card" class="card">
     <div class="card__picture">
-      <img v-if="item.coverUrl" :src="item.coverUrl" :alt="item.title" loading="lazy" width="480" height="480"/>
-      <PriceTag class="card__price" :price="item.price"/>
+      <img
+        v-if="item.coverUrl"
+        :src="item.coverUrl"
+        :alt="item.title"
+        loading="lazy"
+        width="480"
+        height="480"
+        :style="{ viewTransitionName: card && flyingCard === card ? 'item-picture' : 'none' }"
+      />
+      <PriceTag class="card__price" :price="item.price" />
       <span v-if="item.status !== 'ON_SALE'" class="card__status">{{ ITEM_STATUS[item.status].label }}</span>
-      <HeartButton v-if="item.id" class="card__heart" :item="item" small/>
+      <HeartButton v-if="item.id" class="card__heart" :item="item" small />
     </div>
     <h3 class="card__title">
       <!-- The link covers the whole card -->
-      <RouterLink :to="{ name: 'item', params: { id: item.id } }">{{ item.title }}</RouterLink>
+      <RouterLink :to="{ name: 'item', params: { id: item.id } }" @click="openCard(item, card)">{{ item.title }}</RouterLink>
     </h3>
     <p class="card__place">{{ item.meetupPoint.name }}</p>
     <p class="card__facts">
@@ -83,12 +93,13 @@ const leavingText = computed(() => {
 .card__price {
   position: absolute;
   bottom: 0.9rem;
-  left: -0.4rem;
+  left: -0.45rem;
+  transform-origin: 12% 50%;
 }
 
 .card__title {
-  font-size: 1.08rem;
-  line-height: 1.25;
+  font-size: 1.15rem;
+  line-height: 1.2;
 }
 
 .card__title a {
@@ -104,7 +115,7 @@ const leavingText = computed(() => {
 
 .card:hover .card__title a {
   text-decoration: underline;
-  text-decoration-color: var(--gold);
+  text-decoration-color: var(--mark, var(--gold));
   text-decoration-thickness: 3px;
 }
 
@@ -137,5 +148,11 @@ const leavingText = computed(() => {
 .card__leaving {
   color: var(--clay);
   font-weight: 700;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card:hover .card__price {
+    animation: swing 0.9s ease-out;
+  }
 }
 </style>

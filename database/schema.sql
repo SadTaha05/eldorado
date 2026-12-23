@@ -220,5 +220,6 @@ CREATE TABLE admin_actions (
   CONSTRAINT fk_admin_actions_item FOREIGN KEY (target_item_id) REFERENCES items (id),
   CONSTRAINT ck_admin_actions_target CHECK ((target_user_id IS NULL) <> (target_item_id IS NULL)),
   CONSTRAINT ck_admin_actions_action CHECK (action IN
-    ('APPROVE_USER', 'REJECT_USER', 'BLOCK_USER', 'UNBLOCK_USER', 'EDIT_USER', 'EDIT_ITEM', 'REMOVE_ITEM'))
+    ('APPROVE_USER', 'REJECT_USER', 'BLOCK_USER', 'UNBLOCK_USER', 'EDIT_USER', 'EDIT_ITEM', 'REMOVE_ITEM',
+     'HIDE_REVIEW', 'SHOW_REVIEW'))
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;

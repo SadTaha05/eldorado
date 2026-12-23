@@ -1,5 +1,6 @@
 // The one place where notifications are written. Every module uses it.
 import { db } from '../models/index.js'
+import { sendLive } from '../live/index.js'
 
 const MAX_LENGTH = 255
 
@@ -13,6 +14,14 @@ export async function notify({ userId, type, content, linkPath = null }, transac
 }
 
 export async function notifyMany(userIds, { type, content, linkPath = null }, transaction) {
-  const rows = userIds.map((userId) => ({ userId, type, content: shorten(content), linkPath }))
-  await db.Notification.bulkCreate(rows, { transaction })
+  const message = { type, content: shorten(content), linkPath }
+  await db.Notification.bulkCreate(
+    userIds.map((userId) => ({ userId, ...message })),
+    { transaction },
+  )
+
+  // Open browsers show the message at once, but only after the change is really saved.
+  const show = () => userIds.forEach((userId) => sendLive(userId, 'notification', message))
+  if (transaction) transaction.afterCommit(show)
+  else show()
 }

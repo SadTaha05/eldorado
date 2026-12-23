@@ -6,7 +6,7 @@ export const sequelize = new Sequelize(env.database.name, env.database.user, env
   host: env.database.host,
   port: env.database.port,
   dialect: 'mysql',
-  dialectOptions: { allowPublicKeyRetrieval: env.database.allowPublicKeyRetrieval },
+  dialectOptions: { allowPublicKeyRetrieval: env.database.allowPublicKeyRetrieval, ssl: env.database.ssl },
   logging: false,
   timezone: '+00:00', // times are stored in UTC; the browser shows local time
   define: {

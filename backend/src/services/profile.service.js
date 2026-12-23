@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs'
 import { randomUUID } from 'node:crypto'
 import { QueryTypes } from 'sequelize'
 import { db, sequelize } from '../models/index.js'
+import { endLive } from '../live/index.js'
 import { ApiError } from '../utils/ApiError.js'
 import { buildSearchFilter, getSellerSummary } from './item.service.js'
 import { savePicture, deletePictures } from './image.service.js'
@@ -113,5 +114,6 @@ export async function closeAccount(user, { password }) {
       { transaction },
     )
   })
+  endLive(user.id)
   await deletePictures([avatarPath])
 }
