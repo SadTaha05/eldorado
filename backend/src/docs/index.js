@@ -6,6 +6,15 @@ import { loadFolder } from '../utils/loadFolder.js'
 const folder = path.dirname(fileURLToPath(import.meta.url))
 const modules = await loadFolder(folder, '.docs.js')
 
+// Two modules can describe different methods of the same address, for example GET and PUT.
+function mergePaths(allPaths) {
+  const merged = {}
+  for (const [address, methods] of allPaths.flatMap(Object.entries)) {
+    merged[address] = { ...merged[address], ...methods }
+  }
+  return merged
+}
+
 export const openApiDocument = {
   openapi: '3.0.3',
   info: {
@@ -20,5 +29,5 @@ export const openApiDocument = {
     securitySchemes: { bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' } },
   },
   tags: modules.map((module) => module.tag),
-  paths: Object.assign({}, ...modules.map((module) => module.paths)),
+  paths: mergePaths(modules.map((module) => module.paths)),
 }
