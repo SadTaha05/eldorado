@@ -22,17 +22,23 @@ const trends = ref(null)
 const isLoading = ref(true)
 const error = ref('')
 
+let lastRequest = 0
+
 async function load() {
+  const thisRequest = ++lastRequest
   error.value = ''
+  isLoading.value = !trends.value // later requests keep the old charts on the screen
   try {
-    ;[overview.value, trends.value] = await Promise.all([
+    const answers = await Promise.all([
       http.get('/admin/stats/overview'),
       http.get('/admin/stats/trends', { params: { days: days.value } }),
     ])
+    if (thisRequest !== lastRequest) return // the admin already chose another period
+    ;[overview.value, trends.value] = answers
   } catch (failure) {
-    error.value = failure.message
+    if (thisRequest === lastRequest) error.value = failure.message
   } finally {
-    isLoading.value = false
+    if (thisRequest === lastRequest) isLoading.value = false
   }
 }
 onMounted(load)

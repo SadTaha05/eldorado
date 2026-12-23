@@ -33,6 +33,7 @@ const people = computed(() => [
 async function load() {
   if (!route.params.id) return
   error.value = ''
+  isLoading.value ||= !order.value // "Try again" after an error: there is nothing to show yet
   try {
     order.value = await http.get(`/orders/${route.params.id}`)
     document.title = `Order: ${order.value.item.title} | El Dorado`

@@ -47,7 +47,7 @@ function draw() {
   <figure class="chart">
     <figcaption>
       <h2>{{ title }}</h2>
-      <el-button link type="primary" :aria-pressed="isTable" @click="isTable = !isTable">
+      <el-button link type="primary" @click="isTable = !isTable">
         {{ isTable ? 'Show as chart' : 'Show as table' }}
       </el-button>
     </figcaption>
