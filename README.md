@@ -95,8 +95,10 @@ These accounts are only for the demo. All people and student IDs are invented.
 - [x] Admin: correct or remove items, records of all decisions
 - [x] Publish items with up to six photos, edit, hide and delete them
 - [x] Favourites, with a message when a saved item becomes cheaper
-- [ ] Orders with status history, disputes
-- [ ] Reviews, notifications
+- [x] Orders from the request to the finished trade, with a history of every step
+- [x] Disputes: an admin reads the history and decides
+- [x] Notifications with a bell in the header
+- [ ] Reviews
 - [ ] Live chat, dashboard with charts
 
 ## Tests
