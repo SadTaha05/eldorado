@@ -1,9 +1,5 @@
 export default [
   {
-    path: '/admin',
-    redirect: '/admin/users',
-  },
-  {
     path: '/admin/users',
     name: 'admin-users',
     component: () => import('./UsersPage.vue'),
