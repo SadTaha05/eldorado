@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import ImageGallery from './components/ImageGallery.vue'
 import ItemGrid from './components/ItemGrid.vue'
 import SellerBox from './components/SellerBox.vue'
+import ModuleSlot from '@/components/ModuleSlot.vue'
 import PriceTag from '@/components/PriceTag.vue'
 import StateBlock from '@/components/StateBlock.vue'
 import { http } from '@/api/http'
@@ -58,6 +59,10 @@ watch(() => route.params.id, load, { immediate: true })
             <span v-if="item.price > 0">{{ item.isNegotiable ? 'You can offer a lower price' : 'Fixed price' }}</span>
           </div>
           <el-alert v-if="STATUS_NOTES[item.status]" :title="STATUS_NOTES[item.status]" type="warning" show-icon :closable="false" />
+          <div class="item__actions">
+            <!-- Other modules add their buttons here, see utils/slots.js -->
+            <ModuleSlot name="item-actions" :item="item" :reload="load" />
+          </div>
           <p class="item__description">{{ item.description }}</p>
 
           <dl class="facts">
@@ -114,6 +119,21 @@ watch(() => route.params.id, load, { immediate: true })
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem 1.25rem;
+}
+
+.item__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+.item__actions:empty {
+  display: none;
+}
+
+.item__actions .el-button {
+  margin: 0;
 }
 
 .item__description {
