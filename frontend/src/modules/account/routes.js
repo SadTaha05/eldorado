@@ -15,6 +15,6 @@ export default [
     path: '/account',
     name: 'account',
     component: () => import('./AccountPage.vue'),
-    meta: { title: 'My account', requires: 'login' },
+    meta: { title: 'My account', requires: 'login', menu: { label: 'My account', order: 10 } },
   },
 ]
