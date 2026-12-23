@@ -16,10 +16,12 @@ Course project T-05, Software Project Development Training, Nanjing University o
 
 | Part | Technology |
 | --- | --- |
-| Frontend | Vue 3 (Composition API), Vite, Element Plus, Pinia, Vue Router, Axios |
+| Frontend | Vue 3 (Composition API), Vite, Element Plus, Pinia, Vue Router, Axios, ECharts |
 | Backend | Node.js, Express 5, Sequelize (ORM), JWT, bcrypt, Zod, Multer and Sharp (pictures) |
+| Live updates | Socket.IO: notifications arrive without a reload |
 | Database | MySQL 8.4, 14 tables in third normal form, foreign keys enforced |
-| Tests | Vitest, Supertest |
+| Tests and checks | Vitest, Supertest, ESLint |
+| Deployment | Docker, one image for API and website |
 | API documentation | Swagger UI |
 
 ## Prerequisites
@@ -61,6 +63,8 @@ Open http://localhost:5173
 
 `npm run db:setup` deletes all data and creates the tables and the demo data again.
 
+**Or everything with Docker:** one command starts the database, the API and the website, see [docs/deployment.md](docs/deployment.md).
+
 ## Real photos for the demo items
 
 The demo items start with drawings. To show a real photo:
@@ -98,8 +102,11 @@ These accounts are only for the demo. All people and student IDs are invented.
 - [x] Orders from the request to the finished trade, with a history of every step
 - [x] Disputes: an admin reads the history and decides
 - [x] Notifications with a bell in the header
-- [ ] Reviews
-- [ ] Live chat, dashboard with charts
+- [x] Live updates: the bell rings, and an open order page changes by itself
+- [x] Dashboard for admins: open tasks, activity per day, items by category, orders by status
+- [x] Design for phone, tablet and computer, with animations that respect "reduce motion"
+- [ ] Reviews and price guide
+- [ ] Live chat
 
 ## Tests
 
@@ -108,6 +115,13 @@ cd backend
 npm test            # all tests
 npm run test:unit   # only the fast unit tests, without a database
 npm run test:api    # only the API tests
+npm run lint        # looks for mistakes in the code
+```
+
+```bash
+cd frontend
+npm test            # unit tests of the helpers
+npm run lint
 ```
 
 Defects that we found are in [docs/bug-log.md](docs/bug-log.md).
@@ -118,8 +132,8 @@ The tests use their own database (`eldorado_test`), so your data stays as it is.
 
 ```text
 backend/     REST API: routes > controllers > services > models > MySQL
-database/    schema.sql (tables) and data.sql (demo data)
-docs/        requirements, design and test documents
+database/    schema.sql (tables), data.sql (demo data), demo-history.sql (finished trades for charts and ratings)
+docs/        requirements, bug log, deployment
 frontend/    Vue app: one folder per module in src/modules
 ```
 

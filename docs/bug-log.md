@@ -19,6 +19,9 @@ Real defects that we found while building and testing El Dorado. The test report
 | BUG-010 | Day 2 | On a phone, the bell stands in the middle of the header | Minor | Verified |
 | BUG-011 | Day 2 | Placeholder text is too pale to read easily | Minor | Verified |
 | BUG-012 | Day 2 | On Windows, a locked picture causes an error although the new picture is saved | Major | Verified |
+| BUG-013 | Day 3 | `npm run db:setup` stops with "Duplicate entry" | Major | Verified |
+| BUG-014 | Day 3 | Every second part of the folded map stays closed | Minor | Verified |
+| BUG-015 | Day 3 | Drawings on "How it works" are cut off | Minor | Verified |
 
 ## Details
 
@@ -109,3 +112,25 @@ Real defects that we found while building and testing El Dorado. The test report
 - **Actual:** The new picture is saved, but the user gets an error: `EBUSY: resource busy or locked`. Windows does not delete a file that is open. In our tests, the picture library Sharp kept the file open.
 - **Fix:** `utils/removeFile.js` tries three times. If the file is still locked, the user gets no error, and the job "unused pictures" deletes the file later. The test now gives Sharp the content instead of the file name, so the file is closed.
 - **Test:** `profile.test.js`, "cleans up files that nobody uses, but keeps the others". It imitates a locked file.
+
+### BUG-013 `npm run db:setup` stops with "Duplicate entry"
+
+- **Steps:** Add the new demo history and run `npm run db:setup`.
+- **Expected:** The database is ready.
+- **Actual:** `Duplicate entry 'demo/calculus-book.svg' for key 'item_images.uq_item_images_path'`. Two items used the same picture file, and our own rule in the database refused it.
+- **Fix:** Every sold demo item has its own drawing in `uploads/demo/sold`. The rule stays, because it protects a picture from being deleted with another item.
+
+### BUG-014 Every second part of the folded map stays closed
+
+- **Steps:** Open the home page and scroll to the categories.
+- **Expected:** All eight parts of the map unfold.
+- **Actual:** Four parts stay folded, so their categories cannot be read.
+- **Cause:** `.map li:nth-child(even)` is more specific than `.map--open li`, so the closed position won.
+- **Fix:** The closed position now only applies to `.map:not(.map--open)`.
+
+### BUG-015 Drawings on "How it works" are cut off
+
+- **Steps:** Open "How it works" and scroll down.
+- **Expected:** The book and the bike stand in the middle of their coloured area.
+- **Actual:** Only the upper part of each drawing is visible.
+- **Fix:** The grid row of the area has a fixed height of 100 %, so the drawing takes 82 % of the area and not of itself.
