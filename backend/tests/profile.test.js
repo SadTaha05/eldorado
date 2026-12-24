@@ -61,6 +61,9 @@ describe('own profile', () => {
   })
 })
 
+// The clean-up takes new files too. One minute more, because some disks save the time of a file up to 2 seconds late.
+const ANY_AGE = { minimumAge: -60_000 }
+
 describe('picture', () => {
   it('cuts the picture to a square and removes the GPS position', async () => {
     const photo = await sharp(await makePicture({ width: 900, height: 600 }))
@@ -107,14 +110,14 @@ describe('picture', () => {
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const locked = vi.spyOn(fsPromises, 'rm').mockRejectedValue(new Error('EBUSY: resource busy or locked'))
     expect((await sendAvatar(await makePicture())).status).toBe(200)
-    expect(await deleteUnusedPictures({ minimumAge: -1 })).toBeNull()
+    expect(await deleteUnusedPictures(ANY_AGE)).toBeNull()
     expect(fs.existsSync(unused)).toBe(true)
     expect(warning).toHaveBeenCalled()
     locked.mockRestore()
     warning.mockRestore()
 
     const current = diskPath((await sendAvatar(await makePicture())).body.data.avatarUrl)
-    await deleteUnusedPictures({ minimumAge: -1 })
+    await deleteUnusedPictures(ANY_AGE)
     expect(fs.existsSync(current)).toBe(true)
     expect(fs.existsSync(used)).toBe(false)
     expect(fs.existsSync(unused)).toBe(false)

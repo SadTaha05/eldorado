@@ -25,6 +25,8 @@ Real defects that we found while building and testing El Dorado. The test report
 | BUG-016 | Day 3 | The dashboard stays empty after "Try again" | Major | Verified |
 | BUG-017 | Day 3 | The live connection does not come back after a refused login | Major | Verified |
 | BUG-018 | Day 3 | A stopped first setup leaves a database without data | Major | Verified |
+| BUG-019 | Day 3 | After an update, a click in an open tab does nothing | Major | Verified |
+| BUG-020 | Day 3 | A seller with an open order can become an admin | Major | Verified |
 
 ## Details
 
@@ -171,3 +173,12 @@ Real defects that we found while building and testing El Dorado. The test report
 - **Actual:** Nothing happens. The new version has new file names, and the open tab asks for the old ones.
 - **Fix:** `router/newVersion.js` sees that a file is missing and opens the page again from the server, at most once in 20 seconds. Without a connection it shows a message.
 - **Test:** `frontend/tests/unit/newVersion.test.js`, and by hand with two versions of the website.
+
+### BUG-020 A seller with an open order can become an admin
+
+- **Found:** Check of the requirement FR-ADM-02 against the finished code.
+- **Steps:** As an admin, send `PUT /api/admin/users/6` with `{ "role": "admin" }`. User 6 has an open order.
+- **Expected:** The server refuses the change. Admins decide disputes, so they must not be part of a trade.
+- **Actual:** The server accepted it. The new admin could decide the own dispute, and the old login kept working.
+- **Fix:** `adminUser.service.js` gives the role only to an approved account without open orders and items on sale. A new role ends the old login.
+- **Test:** `backend/tests/adminUser.test.js`, group "editing"
