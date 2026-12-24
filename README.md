@@ -126,16 +126,25 @@ npm test            # unit tests of the helpers
 npm run lint
 ```
 
-Defects that we found are in [docs/bug-log.md](docs/bug-log.md).
-
 The tests use their own database (`eldorado_test`), so your data stays as it is.
+
+## Documents
+
+| Document | Content |
+| --- | --- |
+| [D-1 Software Requirements Specification](docs/D-1_Software_Requirements_Specification.pdf) | Roles, use cases, 82 functional and 28 non-functional requirements, data dictionary, glossary |
+| [D-2 System Design Report](docs/D-2_System_Design_Report.pdf) | Architecture, database, 76 endpoints, wireframes, development, deployment |
+| [D-3 Test Report](docs/D-3_Test_Report.pdf) | Test plan, 48 functional cases with evidence, 455 automatic tests, defects |
+| [D-4 Presentation](docs/D-4_Presentation.pdf) | Slides of the defense |
+| [Bug log](docs/bug-log.md) | 24 defects with steps, cause and repair |
+| [Deployment](docs/deployment.md) | Own computer, Docker and Railway |
 
 ## Folders
 
 ```text
 backend/     REST API: routes > controllers > services > models > MySQL
 database/    schema.sql (tables), data.sql (demo data), demo-history.sql (finished trades for charts and ratings)
-docs/        requirements, bug log, deployment
+docs/        reports D-1 to D-4, bug log, deployment
 frontend/    Vue app: one folder per module in src/modules
 ```
 

@@ -1,6 +1,6 @@
 # Bug log
 
-Real defects that we found while building and testing El Dorado. The test report (D-3) uses this list.
+Real defects that we found while building and testing El Dorado. The test report (D-3) uses this list. The first 20 defects were known before the presentation, the last four were found during the final merge.
 
 - **Severity:** Critical = a core feature fails or data is at risk. Major = an important feature fails. Minor = display or wording.
 - **Status:** New, Fixed (code changed), Verified (the test that found it passes, and the related tests were run again).
@@ -27,6 +27,10 @@ Real defects that we found while building and testing El Dorado. The test report
 | BUG-018 | Day 3 | A stopped first setup leaves a database without data | Major | Verified |
 | BUG-019 | Day 3 | After an update, a click in an open tab does nothing | Major | Verified |
 | BUG-020 | Day 3 | A seller with an open order can become an admin | Major | Verified |
+| BUG-021 | Final merge | Reviews and price guide are missing on the pages | Major | Verified |
+| BUG-022 | Final merge | The website cannot be built: one chat file is missing | Critical | Verified |
+| BUG-023 | Final merge | After a reload, the header shows "Log in" for a moment | Minor | Verified |
+| BUG-024 | Final merge | A picture test fails on Windows because of rounded file times | Minor | Verified |
 
 ## Details
 
@@ -182,3 +186,36 @@ Real defects that we found while building and testing El Dorado. The test report
 - **Actual:** The server accepted it. The new admin could decide the own dispute, and the old login kept working.
 - **Fix:** `adminUser.service.js` gives the role only to an approved account without open orders and items on sale. A new role ends the old login.
 - **Test:** `backend/tests/adminUser.test.js`, group "editing"
+
+### BUG-021 Reviews and price guide are missing on the pages
+
+- **Found:** Check of the branch `yahya/day-3` before the merge. All tests passed, but the pages looked the same as before.
+- **Steps:** Open a complete trade, a public profile and an item page.
+- **Expected:** The trade shows the review form, the profile shows the reviews, and the item page shows the price guide.
+- **Actual:** Nothing of this is visible, and there is no error message. The file `slots.js` was in the folder `modules/` and not in `modules/reviews/`, so the program did not find it.
+- **Fix:** The file is in the correct folder. Before the merge, all 25 pages were opened and compared.
+
+### BUG-022 The website cannot be built: one chat file is missing
+
+- **Found:** `npm run build` on the branch `abdelouahed/day-3` before the merge.
+- **Steps:** Clone the branch into an empty folder and run `npm run build`.
+- **Expected:** The website is built.
+- **Actual:** The build stops, because `ChatWindow.vue` is imported but not in the repository. The file was only on one computer and never in a commit.
+- **Fix:** The file is in the repository. `git status` before each push shows files that are forgotten.
+
+### BUG-023 After a reload, the header shows "Log in" for a moment
+
+- **Found:** Check of the public website after the final merge.
+- **Steps:** Log in and reload any page.
+- **Expected:** The header shows the own name.
+- **Actual:** For a moment it shows "Log in" and "Create account", because the page does not know the account yet.
+- **Fix:** `layout/AppHeader.vue` shows neither until the first page is ready.
+
+### BUG-024 A picture test fails on Windows because of rounded file times
+
+- **Found:** `npm test` on the Windows computer of Yahya: 331 passed, 1 failed.
+- **Steps:** Run `profile.test.js` on a disk that saves the time of a file with less precision.
+- **Expected:** The clean-up job deletes the unused picture.
+- **Actual:** The file seems to be a little newer than it is, so the test sees it as too new. The program itself is correct.
+- **Fix:** The test accepts a difference of one minute.
+- **Test:** `profile.test.js`, "cleans up files that nobody uses, but keeps the others".
