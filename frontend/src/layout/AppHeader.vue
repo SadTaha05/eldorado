@@ -15,6 +15,8 @@ const session = useSessionStore()
 
 const keyword = ref('')
 const isMenuOpen = ref(false)
+// After a reload the first page waits for the account. Until then nobody knows if "Log in" is right.
+const isStarting = computed(() => route.matched.length === 0)
 
 // Collects the links that the modules define in their routes, but only those the user may open
 function collectLinks(place) {
@@ -99,7 +101,7 @@ async function handleCommand(command) {
             </template>
           </el-dropdown>
         </template>
-        <template v-else>
+        <template v-else-if="!isStarting">
           <RouterLink to="/login" class="header__link">Log in</RouterLink>
           <RouterLink to="/register" class="header__main">Create account</RouterLink>
         </template>
