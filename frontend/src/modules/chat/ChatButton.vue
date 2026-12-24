@@ -4,11 +4,9 @@ import { ChatDotRound } from '@element-plus/icons-vue'
 import { useChatStore } from '@/stores/chat'
 import { useSessionStore } from '@/stores/session'
 
-
 const session = useSessionStore()
 const chat = useChatStore()
 </script>
-
 
 <template>
   <RouterLink v-if="session.canTrade" to="/messages" class="button" :aria-label="`Messages, ${chat.unreadCount} unread`">
@@ -19,7 +17,6 @@ const chat = useChatStore()
   </RouterLink>
 </template>
 
-
 <style scoped>
 .button {
   position: relative;
@@ -27,7 +24,6 @@ const chat = useChatStore()
   padding: 0.5rem;
   color: var(--paper);
 }
-
 
 .button__count {
   position: absolute;
@@ -44,11 +40,9 @@ const chat = useChatStore()
   text-align: center;
 }
 
-
 .pop-enter-active {
   transition: transform var(--calm) var(--spring);
 }
-
 
 .pop-enter-from {
   transform: scale(0);

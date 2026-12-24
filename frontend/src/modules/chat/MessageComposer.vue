@@ -3,7 +3,6 @@
 import { ref } from 'vue'
 import { ElMessage } from 'element-plus'
 
-
 const props = defineProps({
   // Sends the text and returns true when it worked
   send: { type: Function, required: true },
@@ -11,16 +10,13 @@ const props = defineProps({
 })
 const emit = defineEmits(['typing'])
 
-
 const QUICK_TEXTS = ['Hello! Is it still available?', 'Can I look at it today?', 'Does everything work?']
 const SECONDS_BETWEEN_SIGNALS = 2
-
 
 const text = ref('')
 const isSending = ref(false)
 const field = ref(null)
 let lastSignal = 0
-
 
 function onInput() {
   const now = Date.now()
@@ -28,7 +24,6 @@ function onInput() {
   lastSignal = now
   emit('typing')
 }
-
 
 async function submit(content) {
   if (!content.trim() || isSending.value) return
@@ -45,7 +40,6 @@ async function submit(content) {
   }
 }
 
-
 // Some keyboards use Enter to choose a letter. Then we must not send.
 function onEnter(event) {
   if (event.shiftKey || event.isComposing) return
@@ -53,7 +47,6 @@ function onEnter(event) {
   submit(text.value)
 }
 </script>
-
 
 <template>
   <div class="composer">
@@ -78,7 +71,6 @@ function onEnter(event) {
   </div>
 </template>
 
-
 <style scoped>
 .composer {
   display: grid;
@@ -88,13 +80,11 @@ function onEnter(event) {
   background: var(--paper);
 }
 
-
 .composer__quick {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
 }
-
 
 .composer__quick button {
   padding: 0.45rem 0.9rem;
@@ -107,18 +97,15 @@ function onEnter(event) {
   transition: background var(--quick);
 }
 
-
 .composer__quick button:hover {
   background: var(--gold);
 }
-
 
 form {
   display: flex;
   align-items: flex-end;
   gap: 0.6rem;
 }
-
 
 form :deep(.el-textarea__inner) {
   min-height: 48px !important;

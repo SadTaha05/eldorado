@@ -3,10 +3,8 @@
 import UserAvatar from '@/components/UserAvatar.vue'
 import { formatRelative } from '@/utils/format'
 
-
 defineProps({ conversations: { type: Array, required: true } })
 </script>
-
 
 <template>
   <TransitionGroup tag="ul" name="list" class="list">
@@ -27,7 +25,6 @@ defineProps({ conversations: { type: Array, required: true } })
   </TransitionGroup>
 </template>
 
-
 <style scoped>
 .list {
   position: relative;
@@ -36,12 +33,10 @@ defineProps({ conversations: { type: Array, required: true } })
   list-style: none;
 }
 
-
 /* A conversation with a new message moves to the top */
 .list-move {
   transition: transform var(--calm) var(--settle);
 }
-
 
 .chat {
   display: flex;
@@ -53,21 +48,17 @@ defineProps({ conversations: { type: Array, required: true } })
   transition: background var(--quick);
 }
 
-
 .chat:hover {
   background: var(--mist);
 }
-
 
 .chat.router-link-active {
   background: var(--sun);
 }
 
-
 .chat:focus-visible {
   outline-offset: -3px;
 }
-
 
 .chat__text {
   display: grid;
@@ -75,7 +66,6 @@ defineProps({ conversations: { type: Array, required: true } })
   min-width: 0;
   line-height: 1.4;
 }
-
 
 .chat__item,
 .chat__last {
@@ -85,21 +75,17 @@ defineProps({ conversations: { type: Array, required: true } })
   white-space: nowrap;
 }
 
-
 .chat__item {
   color: var(--ink-soft);
 }
-
 
 .router-link-active .chat__item {
   color: var(--ink);
 }
 
-
 .chat--unread .chat__last {
   font-weight: 700;
 }
-
 
 .chat__side {
   display: grid;
@@ -109,7 +95,6 @@ defineProps({ conversations: { type: Array, required: true } })
   gap: 0.35rem;
   font-size: var(--text-small);
 }
-
 
 .chat__count {
   min-width: 22px;

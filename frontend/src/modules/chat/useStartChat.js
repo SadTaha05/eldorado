@@ -4,11 +4,9 @@ import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { http } from '@/api/http'
 
-
 export function useStartChat() {
   const router = useRouter()
   const isStarting = ref(false)
-
 
   // about: { itemId: 5 } or { orderId: 7 }
   async function startChat(about) {
@@ -22,7 +20,6 @@ export function useStartChat() {
       isStarting.value = false
     }
   }
-
 
   return { isStarting, startChat }
 }

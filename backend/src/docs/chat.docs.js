@@ -1,9 +1,7 @@
 import { describe } from './helpers.js'
 
-
 const name = 'Chat'
 export const tag = { name, description: 'Messages between buyer and seller. New messages also arrive over Socket.IO.' }
-
 
 export const paths = {
   '/conversations': {

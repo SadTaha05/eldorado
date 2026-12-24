@@ -3,14 +3,11 @@
 import { computed } from 'vue'
 import { useStartChat } from './useStartChat'
 
-
 const props = defineProps({ order: { type: Object, required: true } })
 const { isStarting, startChat } = useStartChat()
 
-
 const otherName = computed(() => (props.order.role === 'buyer' ? props.order.seller.name : props.order.buyer.name))
 </script>
-
 
 <template>
   <p v-if="order.role !== 'admin'">
@@ -18,7 +15,6 @@ const otherName = computed(() => (props.order.role === 'buyer' ? props.order.sel
     <el-button :loading="isStarting" @click="startChat({ orderId: order.id })">Write to {{ otherName }}</el-button>
   </p>
 </template>
-
 
 <style scoped>
 p {

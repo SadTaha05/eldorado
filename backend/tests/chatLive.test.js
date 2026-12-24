@@ -6,16 +6,13 @@ import { app } from '../src/app.js'
 import { startLive, stopLive } from '../src/live/index.js'
 import { api, loginAs } from './helpers.js'
 
-
 const user = {}
 let chatId
-
 
 beforeAll(async () => {
   const server = http.createServer(app)
   await startLive(server)
   await new Promise((done) => server.listen(0, done))
-
 
   for (const name of ['amina', 'daniel']) {
     const header = await loginAs(name)
@@ -34,11 +31,9 @@ afterAll(async () => {
   await stopLive()
 })
 
-
 const once = (name, eventName) => new Promise((done) => user[name].socket.once(eventName, done))
 const write = (name, content) =>
   api().post(`/api/conversations/${chatId}/messages`).set('Authorization', user[name].header).send({ content })
-
 
 describe('live chat', () => {
   it('delivers a message in less than one second', async () => {
@@ -49,13 +44,11 @@ describe('live chat', () => {
     expect(Date.now() - start).toBeLessThan(1000)
   })
 
-
   it('tells the sender that the message was read', async () => {
     const arrived = once('daniel', 'message.read')
     await api().put(`/api/conversations/${chatId}/read`).set('Authorization', user.amina.header)
     expect(await arrived).toEqual({ conversationId: chatId })
   })
-
 
   it('shows "is typing" only to the other person', async () => {
     let echo = false
@@ -65,7 +58,6 @@ describe('live chat', () => {
     expect(await arrived).toEqual({ conversationId: chatId })
     expect(echo).toBe(false)
   })
-
 
   it('ignores signals for foreign conversations and nonsense', async () => {
     let received = false

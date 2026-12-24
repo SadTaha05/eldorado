@@ -1,10 +1,8 @@
 // Puts the messages of one day together, so the chat can show "Today", "Yesterday" or a date.
 import { formatDate } from '@/utils/format'
 
-
 const DAY = 24 * 3600 * 1000
 const startOfDay = (date) => new Date(date).setHours(0, 0, 0, 0)
-
 
 export function dayTitle(date, now = new Date()) {
   const days = Math.round((startOfDay(now) - startOfDay(date)) / DAY)
@@ -12,7 +10,6 @@ export function dayTitle(date, now = new Date()) {
   if (days === 1) return 'Yesterday'
   return formatDate(date)
 }
-
 
 // [{ title: 'Today', messages: [...] }]
 export function groupByDay(messages, now = new Date()) {
@@ -24,7 +21,6 @@ export function groupByDay(messages, now = new Date()) {
   }
   return groups
 }
-
 
 // Adds new messages to a list. The same message can come twice: as the answer of the server
 // and over the live connection.

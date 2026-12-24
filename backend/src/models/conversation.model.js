@@ -2,7 +2,6 @@
 // The seller is not saved here, because the item already knows its seller (3NF).
 import { DataTypes } from 'sequelize'
 
-
 export function defineModel(sequelize) {
   return sequelize.define(
     'Conversation',
@@ -15,7 +14,6 @@ export function defineModel(sequelize) {
     { tableName: 'conversations' },
   )
 }
-
 
 export function linkModel(db) {
   db.Conversation.belongsTo(db.Item, { as: 'item', foreignKey: 'itemId' })

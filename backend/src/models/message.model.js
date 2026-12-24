@@ -1,7 +1,6 @@
 // Table messages: the texts of all conversations. readAt is empty until the other person reads the text.
 import { DataTypes } from 'sequelize'
 
-
 export function defineModel(sequelize) {
   return sequelize.define(
     'Message',
@@ -16,7 +15,6 @@ export function defineModel(sequelize) {
     { tableName: 'messages' },
   )
 }
-
 
 export function linkModel(db) {
   db.Message.belongsTo(db.Conversation, { as: 'conversation', foreignKey: 'conversationId' })

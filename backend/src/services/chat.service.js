@@ -6,14 +6,11 @@ import { sendLive } from '../live/index.js'
 import { ApiError } from '../utils/ApiError.js'
 import { createRateLimit } from '../utils/rateLimit.js'
 
-
 const MESSAGES_PER_MINUTE = 20
 const mayWrite = createRateLimit({ max: MESSAGES_PER_MINUTE, seconds: 60 })
 
-
 const PERSON = ['id', 'name', 'avatarPath', 'status']
 const pictureUrl = (path) => (path ? `/uploads/${path}` : null)
-
 
 const includes = () => [
   {
@@ -28,7 +25,6 @@ const includes = () => [
   { model: db.User, as: 'buyer', attributes: PERSON },
 ]
 
-
 const messageJson = ({ id, conversationId, senderId, content, readAt, createdAt }) => ({
   id,
   conversationId,
@@ -38,25 +34,21 @@ const messageJson = ({ id, conversationId, senderId, content, readAt, createdAt 
   createdAt,
 })
 
-
 // Loads a conversation. Only the two people in it may see it, not even an admin.
 async function findConversation(user, id) {
   const conversation = await db.Conversation.findByPk(id, { include: includes() })
   if (!conversation) throw ApiError.notFound('This conversation does not exist.', 40411)
-
 
   const { buyer, item } = conversation
   if (![buyer.id, item.seller.id].includes(user.id)) throw ApiError.forbidden('This conversation belongs to other users.')
   return { conversation, other: buyer.id === user.id ? item.seller : buyer }
 }
 
-
 // The live connection asks this before it passes on "is typing"
 export async function findOtherPerson(userId, conversationId) {
   const { other } = await findConversation({ id: userId }, conversationId)
   return other.id
 }
-
 
 export async function getConversation(user, id) {
   const { conversation, other } = await findConversation(user, id)
@@ -69,9 +61,7 @@ export async function getConversation(user, id) {
   }
 }
 
-
 // ---------------------------------------------------------------- starting
-
 
 async function buyerAndItem(user, { itemId, orderId }) {
   if (orderId) {
@@ -80,7 +70,6 @@ async function buyerAndItem(user, { itemId, orderId }) {
     if (![order.buyerId, order.item.sellerId].includes(user.id)) throw ApiError.forbidden('This order belongs to other users.')
     return { itemId: order.itemId, buyerId: order.buyerId }
   }
-
 
   const item = await db.Item.findByPk(itemId)
   const existing = await db.Conversation.findOne({ where: { itemId, buyerId: user.id } })
@@ -92,7 +81,6 @@ async function buyerAndItem(user, { itemId, orderId }) {
   return { itemId, buyerId: user.id }
 }
 
-
 // There is only one conversation per item and buyer. Two clicks at the same moment also give the same one,
 // because the table does not allow a second row (UNIQUE), and findOrCreate then reads the first.
 export async function startConversation(user, data) {
@@ -101,9 +89,7 @@ export async function startConversation(user, data) {
   return { id: conversation.id, isNew }
 }
 
-
 // ---------------------------------------------------------------- lists
-
 
 // All conversations of a user with the last message and the number of unread messages.
 // One query for everything: a query for each conversation would be slow with many of them.
@@ -126,7 +112,6 @@ export async function listConversations(user) {
     { replacements: { userId: user.id }, type: QueryTypes.SELECT },
   )
 
-
   const items = rows.map((row) => ({
     id: row.id,
     item: { id: row.itemId, title: row.title, coverUrl: pictureUrl(row.coverPath) },
@@ -137,16 +122,13 @@ export async function listConversations(user) {
   return { items, unreadCount: items.reduce((sum, { unreadCount }) => sum + unreadCount, 0) }
 }
 
-
 // The newest messages, in the order of time. hasMore says if there are more in this direction.
 export async function listMessages(user, id, { before, after, limit }) {
   await findConversation(user, id)
 
-
   const where = { conversationId: id }
   if (before) where.id = { [Op.lt]: before }
   if (after) where.id = { [Op.gt]: after }
-
 
   // One more than we need, only to see if there are more
   const rows = await db.Message.findAll({ where, order: [['id', after ? 'ASC' : 'DESC']], limit: limit + 1 })
@@ -156,25 +138,20 @@ export async function listMessages(user, id, { before, after, limit }) {
   return { items: messages.map(messageJson), hasMore }
 }
 
-
 // ---------------------------------------------------------------- writing and reading
-
 
 export async function sendMessage(user, id, { content }) {
   const { other } = await findConversation(user, id)
   if (other.status !== 'ACTIVE') throw ApiError.conflict(`${other.name} cannot receive messages at the moment.`, 40980)
   if (!mayWrite(user.id)) throw ApiError.tooMany('You write very fast. Please wait a minute.', 42902)
 
-
   const message = messageJson(await db.Message.create({ conversationId: id, senderId: user.id, content }))
-
 
   // The other person sees it at once. The sender may have a second tab open, so it gets the message too.
   sendLive(other.id, 'message', { ...message, senderName: user.name })
   sendLive(user.id, 'message', { ...message, senderName: user.name })
   return message
 }
-
 
 export async function markAsRead(user, id) {
   const { other } = await findConversation(user, id)
