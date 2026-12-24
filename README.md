@@ -11,7 +11,7 @@ Course project T-05, Software Project Development Training, Nanjing University o
 | Team member | Student ID | GitHub | Main area |
 | --- | --- | --- | --- |
 | SAD TAHA | 202353080075 | SadTaha05 | Project foundation, design, accounts, security, reports, dashboard, live updates |
-| BOUGNI YAHYA | 202353080068 | Yahyabg21 | Items, pictures, search, favourites, reviews |
+| BOUGNI YAHYA | 202353080068 | Yahyabg21 | Items, pictures, search, favourites, reviews, price guide |
 | OUSSA ABDELOUAHED | 202353080001 | abdelouahedoussa5-svg | Database, user approval, categories, orders, chat, notifications |
 
 ## Technology
@@ -92,7 +92,7 @@ These accounts are only for the demo. All people and student IDs are invented.
 
 - [x] Register, log in, log out, change password (JWT and bcrypt)
 - [x] Only international students can trade: an admin approves each account
-- [x] Admin: approve, reject, block and unblock users, with a history of decisions
+- [x] Admin: approve, reject, edit, block and unblock users, with a history of decisions
 - [x] Admin: categories and meet-up points
 - [x] Search with filters, sorting and pages
 - [x] Item page with seller rating and similar items
@@ -107,8 +107,8 @@ These accounts are only for the demo. All people and student IDs are invented.
 - [x] Live updates: the bell rings, and an open order page changes by itself
 - [x] Dashboard for admins: open tasks, activity per day, items by category, orders by status
 - [x] Design for phone, tablet and computer, with animations that respect "reduce motion"
-- [ ] Reviews and price guide
-- [ ] Live chat
+- [x] Reviews after a finished trade, and a price guide with the really paid prices of a category
+- [x] Live chat between buyer and seller, with "is typing" and "read"
 
 ## Tests
 
